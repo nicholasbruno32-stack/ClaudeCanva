@@ -3,18 +3,19 @@
 Repeat per poster (`Tsunami Static`, `Bloom Frequency`, `Mesa Pop`).
 
 ## 1. Source the master file
-- Re-render the prompt from the poster's brief in `posters/0X-*.md` using
-  `nano_banana_pro` at `2k` (sufficient for 18x24) or `4k` (for 24x36+).
-- Run `upscale_image` if the output is below ~150 DPI at your largest size.
-- Export as PNG, sRGB color profile.
+- Use `posters/assets/png/0X-*.png` (5400x7200px, 300 DPI, 3:4) — already
+  rendered and ready to upload, sRGB.
+- Need a different size/DPI? Re-export from the vector source in
+  `posters/assets/svg/0X-*.svg` (see README "Production notes" for the
+  one-line `cairosvg` command).
 
 ## 2. Create the product
 - Printify catalog → **Posters** (or **Premium Matte Posters / Fine Art
   Prints** for a higher price point).
 - Upload the master PNG once; Printify auto-generates size variants.
-- Enable sizes: **12x16, 18x24, 24x36** (all match the 3:4 / 2:3 crops in
-  the briefs — verify the auto-crop on each variant doesn't clip important
-  edge details, especially the decorative borders on Bloom Frequency).
+- Enable sizes: **12x16, 18x24, 24x36** (all crop cleanly from the 3:4
+  master — verify the auto-crop on each variant doesn't clip the gold border
+  frame on Bloom Frequency).
 
 ## 3. Mockups
 - Use Printify's built-in mockup generator for living-room / gallery wall

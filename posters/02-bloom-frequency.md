@@ -12,27 +12,17 @@ op-art circles, and fractal spirals in acid green, hot pink, purple, and
 orange burst through the elegant linework, as if the forest itself is
 hallucinating.
 
-## Generation prompt (for 2k/4k re-render)
+## Artwork
 
-```
-A vertical art poster that fuses elegant Art Nouveau illustration in the
-style of Alphonse Mucha with explosively chaotic 1960s psychedelic poster
-art. The scene shows a dreamlike forest landscape: tall flowing trees with
-sinuous Art Nouveau linework, an ornate decorative border of vines and
-flowers framing the edges, a winding river, and a glowing crescent moon.
-Bursting through this elegant scene is total psychedelic chaos: swirling
-kaleidoscopic mandalas, melting rainbow drips, hypnotic concentric op-art
-circles, fractal spirals, and fluorescent clashing colors of purple, orange,
-acid green, and hot pink overtaking the trees and sky. The two styles
-collide violently: delicate gold linework against radiating trippy color
-explosions. Maximalist, ultra-detailed, vertical poster, gallery fine-art
-print quality, no text, no signature.
-```
+![Bloom Frequency preview](assets/png/02-bloom-frequency-preview.png)
 
-- Model: `nano_banana_pro`, resolution `2k`–`4k`, aspect ratio `2:3` (or
-  `z_image` at `3:4` for a quick draft — used for the in-session preview at
-  1536×2048)
-- Preview generated this session (job `b91a1866-8606-403c-ae5b-e692d1f817dc`)
+- Vector source: `assets/svg/02-bloom-frequency.svg`
+- Print-ready PNG: `assets/png/02-bloom-frequency.png` (5400x7200px, 300 DPI @ 18x24in, 3:4)
+
+Two gold Art Nouveau trees frame a crescent moon haloed by op-art rings,
+above a reflective river. A 12-petal kaleidoscope mandala bursts from the
+center, with rainbow paint-drip icicles melting down from a gold Art
+Nouveau border frame and neon target-dots scattered across the sky.
 
 ## Etsy listing copy
 

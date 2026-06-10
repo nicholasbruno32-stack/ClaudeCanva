@@ -11,27 +11,17 @@ linework, Mount Fuji and a red sun in the background — is being digitally
 streaks, and a magenta/cyan/electric-purple vaporwave gradient bleed through
 the traditional print, as if the woodblock itself is a dying CRT signal.
 
-## Generation prompt (for 2k/4k re-render)
+## Artwork
 
-```
-A vertical art poster that fuses traditional Japanese Ukiyo-e woodblock print
-style with chaotic glitch-art and vaporwave aesthetics. The scene depicts a
-colossal cresting tsunami wave in the iconic Hokusai 'Great Wave' style - bold
-black outlines, flat layered color, traditional indigo and cream Ukiyo-e
-palette - crashing toward a distant Mount Fuji under a red sun. Overlaying
-this classical scene is heavy digital glitch chaos: RGB channel-split
-distortion, horizontal scan-line tearing, pixel-sorting streaks, datamosh
-smears, and a neon vaporwave gradient sky in hot magenta, cyan, and electric
-purple bleeding through the clouds and water. Fragmented grid lines and
-chromatic aberration slice across the composition. Maximalist, high-contrast,
-intricate fine linework clashing with raw digital noise. Vertical poster,
-gallery fine-art print quality, no text, no signature.
-```
+![Tsunami Static preview](assets/png/01-tsunami-static-preview.png)
 
-- Model: `nano_banana_pro`, resolution `2k`–`4k`, aspect ratio `2:3` (or
-  `z_image` at `3:4` for a quick draft — used for the in-session preview at
-  1536×2048)
-- Preview generated this session (job `f3d91278-1cf0-4037-8d7c-58a199bb9520`)
+- Vector source: `assets/svg/01-tsunami-static.svg`
+- Print-ready PNG: `assets/png/01-tsunami-static.png` (5400x7200px, 300 DPI @ 18x24in, 3:4)
+
+A curling, claw-fingered Hokusai-style wave rises against a Mount Fuji
+silhouette, with a synthwave sun, RGB chromatic-aberration ghosting on the
+wave and mountain, datamosh "torn slice" bands across the water, scattered
+glitch blocks, and a full-canvas scanline overlay.
 
 ## Etsy listing copy
 

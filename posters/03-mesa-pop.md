@@ -11,26 +11,17 @@ lightning bolts, confetti dots, terrazzo patterns, and floating
 triangles/circles/arches in clashing primary colors. The geometry looks like
 it's erupting straight out of the canyon walls.
 
-## Generation prompt (for 2k/4k re-render)
+## Artwork
 
-```
-A vertical art poster that fuses bold 1980s Memphis Design with a surreal
-desert canyon landscape. The base scene is a dramatic desert at sunset:
-layered mesas and buttes in warm gradient tones of orange, pink, and deep
-purple, silhouetted cacti, and an oversized setting sun. Chaotically
-exploding across this landscape are bold Memphis Design elements: squiggles,
-zigzag lightning bolts, confetti dots, terrazzo patterns, floating triangles,
-circles, and arches in clashing primary colors of red, yellow, teal, and
-black, scattered with frenetic energy across the sky and canyon walls as if
-the geometric shapes are erupting from the ground. High contrast, playful yet
-bold, maximalist chaos, vertical poster, gallery fine-art print quality, no
-text, no signature.
-```
+![Mesa Pop preview](assets/png/03-mesa-pop-preview.png)
 
-- Model: `nano_banana_pro`, resolution `2k`–`4k`, aspect ratio `2:3` (or
-  `z_image` at `3:4` for a quick draft — used for the in-session preview at
-  1536×2048)
-- Preview generated this session (job `c311b450-c9e9-468f-871b-da3429dbffa9`)
+- Vector source: `assets/svg/03-mesa-pop.svg`
+- Print-ready PNG: `assets/png/03-mesa-pop.png` (5400x7200px, 300 DPI @ 18x24in, 3:4)
+
+A giant terrazzo-textured sun with an 8-point Memphis sunburst sets behind
+three layers of stepped mesas and saguaro cacti. Squiggles, zigzag bolts,
+confetti dots, a checkerboard sticker, a terrazzo chip cluster, and floating
+triangles/arches/diamonds erupt across the whole scene.
 
 ## Etsy listing copy
 

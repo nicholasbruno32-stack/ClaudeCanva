@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2400" width="1800" height="2400">
+  <defs>
+    <linearGradient id="bg3" gradientUnits="userSpaceOnUse" x1="900" y1="0" x2="900" y2="2400">
+      <stop offset="0%" stop-color="#3b2063"/>
+      <stop offset="45%" stop-color="#ff6f91"/>
+      <stop offset="100%" stop-color="#ffb05c"/>
+    </linearGradient>
+    <radialGradient id="sunGrad3" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0%" stop-color="#fff4b0"/>
+      <stop offset="55%" stop-color="#ff9a3d"/>
+      <stop offset="100%" stop-color="#ff4d6e"/>
+    </radialGradient>
+    <clipPath id="sunClip3"><circle cx="950" cy="850" r="480"/></clipPath>
+  </defs>
+
+  <!-- Sunset sky -->
+  <rect width="1800" height="2400" fill="url(#bg3)"/>
+
+  <!-- Sunburst rays (Memphis) -->
+  <g stroke="#1a1a1a" stroke-width="4">
+    <polygon points="-18,0 18,0 0,-150" fill="#ffe156" transform="translate(950,850) rotate(0) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#00b4a6" transform="translate(950,850) rotate(45) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#e63946" transform="translate(950,850) rotate(90) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#f4f1de" transform="translate(950,850) rotate(135) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#ffe156" transform="translate(950,850) rotate(180) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#00b4a6" transform="translate(950,850) rotate(225) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#e63946" transform="translate(950,850) rotate(270) translate(0,-480)"/>
+    <polygon points="-18,0 18,0 0,-150" fill="#f4f1de" transform="translate(950,850) rotate(315) translate(0,-480)"/>
+  </g>
+
+  <!-- Big sun -->
+  <circle cx="950" cy="850" r="480" fill="url(#sunGrad3)" stroke="#1a1a1a" stroke-width="6"/>
+  <g clip-path="url(#sunClip3)" opacity="0.35" fill="#fff4b0">
+    <circle cx="780" cy="650" r="14"/>
+    <circle cx="1100" cy="720" r="20"/>
+    <circle cx="900" cy="1050" r="10"/>
+    <circle cx="1180" cy="980" r="16"/>
+    <circle cx="700" cy="950" r="12"/>
+    <polygon points="1000,500 1030,560 970,560"/>
+    <polygon points="820,1100 850,1160 790,1160"/>
+    <circle cx="1250" cy="600" r="8"/>
+    <circle cx="650" cy="1150" r="14"/>
+  </g>
+
+  <!-- BACK MESA LAYER -->
+  <path d="M0,1750 L0,1400 L250,1400 L250,1250 L550,1250 L550,1380 L850,1380 L850,1180 L1150,1180 L1150,1320 L1450,1320 L1450,1150 L1800,1150 L1800,1750 Z"
+        fill="#6b4a8a" stroke="#1a1a1a" stroke-width="4"/>
+
+  <!-- MID MESA LAYER -->
+  <path d="M0,1950 L0,1600 L300,1600 L300,1450 L600,1450 L600,1580 L950,1580 L950,1380 L1250,1380 L1250,1520 L1550,1520 L1550,1350 L1800,1350 L1800,1950 Z"
+        fill="#d6537a" stroke="#1a1a1a" stroke-width="4"/>
+
+  <!-- FRONT MESA LAYER -->
+  <path d="M0,2400 L0,1950 L200,1950 L200,1750 L500,1750 L500,1900 L800,1900 L800,1650 L1100,1650 L1100,1850 L1400,1850 L1400,1700 L1800,1700 L1800,2400 Z"
+        fill="#c1440e" stroke="#1a1a1a" stroke-width="4"/>
+  <!-- rock strata -->
+  <g stroke="#8a3008" stroke-width="6" opacity="0.6">
+    <line x1="200" y1="1840" x2="500" y2="1840"/>
+    <line x1="200" y1="1900" x2="500" y2="1900"/>
+    <line x1="800" y1="1740" x2="1100" y2="1740"/>
+    <line x1="800" y1="1800" x2="1100" y2="1800"/>
+    <line x1="1400" y1="1780" x2="1800" y2="1780"/>
+  </g>
+
+  <!-- CACTI -->
+  <g fill="#2a1a3d" stroke="#4a3060" stroke-width="5">
+    <rect x="150" y="1560" width="90" height="840" rx="40"/>
+    <rect x="60" y="1760" width="70" height="280" rx="32"/>
+    <rect x="240" y="1700" width="70" height="340" rx="32"/>
+    <rect x="1580" y="1820" width="70" height="580" rx="32"/>
+    <rect x="1500" y="2000" width="60" height="220" rx="28"/>
+  </g>
+
+  <!-- Memphis squiggles -->
+  <path d="M100,400 C250,300 350,500 500,400 C650,300 750,500 900,400" stroke="#00b4a6" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="M1000,1100 C1150,1000 1250,1200 1400,1100 C1550,1000 1650,1200 1780,1100" stroke="#e63946" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="M150,2180 C300,2080 400,2280 550,2180" stroke="#ffe156" stroke-width="20" fill="none" stroke-linecap="round"/>
+
+  <!-- Zigzag bolts -->
+  <polyline points="1500,180 1620,330 1520,380 1650,540 1550,580 1700,760" stroke="#ffe156" stroke-width="18" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+  <polyline points="200,880 320,980 220,1060 350,1160" stroke="#1a1a1a" stroke-width="16" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Floating Memphis shapes -->
+  <g stroke="#1a1a1a" stroke-width="8">
+    <polygon points="0,-90 78,45 -78,45" fill="#ffe156" transform="translate(220,1080) rotate(15)"/>
+    <circle cx="1550" cy="300" r="70" fill="none" stroke="#e63946" stroke-width="30"/>
+    <path d="M640,2090 L640,1950 A110,110 0 0 1 860,1950 L860,2090 Z" fill="#f4f1de"/>
+    <rect x="-60" y="-60" width="120" height="120" fill="#00b4a6" transform="translate(1500,1500) rotate(45)"/>
+    <circle cx="350" cy="350" r="90" fill="#e63946"/>
+    <polygon points="0,-100 87,50 -87,50" fill="#00b4a6" transform="translate(1300,2180) rotate(-20)"/>
+    <circle cx="550" cy="1100" r="50" fill="none" stroke="#ffe156" stroke-width="22"/>
+    <rect x="-65" y="-65" width="130" height="130" fill="#f4f1de" transform="translate(1650,1850) rotate(10)"/>
+    <path d="M1070,420 L1070,280 A80,80 0 0 1 1230,280 L1230,420 Z" fill="#6b4a8a"/>
+    <polygon points="0,-75 65,38 -65,38" fill="#1a1a1a" transform="translate(100,1730) rotate(40)"/>
+  </g>
+
+  <!-- Terrazzo chip cluster -->
+  <g stroke="#1a1a1a" stroke-width="3">
+    <polygon points="1480,120 1540,100 1570,150 1530,190 1470,170" fill="#ffd6e8"/>
+    <polygon points="1560,180 1630,160 1660,210 1610,250 1555,230" fill="#c8f0e0"/>
+    <polygon points="1640,110 1710,100 1730,160 1680,190 1630,160" fill="#d6c8f0"/>
+    <polygon points="1480,220 1540,210 1560,270 1510,300 1465,270" fill="#fff3c4"/>
+    <polygon points="1700,220 1760,230 1750,290 1690,300 1670,260" fill="#c8e0f0"/>
+    <polygon points="1560,280 1630,270 1650,330 1600,360 1545,330" fill="#ffd6e8"/>
+  </g>
+
+  <!-- Checkerboard sticker -->
+  <g transform="translate(310,1480) rotate(15)">
+    <rect x="-110" y="-110" width="220" height="220" fill="none" stroke="#ffe156" stroke-width="8"/>
+    <g>
+      <rect x="-105" y="-105" width="35" height="35" fill="#1a1a1a"/><rect x="-70" y="-105" width="35" height="35" fill="#f4f1de"/><rect x="-35" y="-105" width="35" height="35" fill="#1a1a1a"/><rect x="0" y="-105" width="35" height="35" fill="#f4f1de"/><rect x="35" y="-105" width="35" height="35" fill="#1a1a1a"/><rect x="70" y="-105" width="35" height="35" fill="#f4f1de"/>
+      <rect x="-105" y="-70" width="35" height="35" fill="#f4f1de"/><rect x="-70" y="-70" width="35" height="35" fill="#1a1a1a"/><rect x="-35" y="-70" width="35" height="35" fill="#f4f1de"/><rect x="0" y="-70" width="35" height="35" fill="#1a1a1a"/><rect x="35" y="-70" width="35" height="35" fill="#f4f1de"/><rect x="70" y="-70" width="35" height="35" fill="#1a1a1a"/>
+      <rect x="-105" y="-35" width="35" height="35" fill="#1a1a1a"/><rect x="-70" y="-35" width="35" height="35" fill="#f4f1de"/><rect x="-35" y="-35" width="35" height="35" fill="#1a1a1a"/><rect x="0" y="-35" width="35" height="35" fill="#f4f1de"/><rect x="35" y="-35" width="35" height="35" fill="#1a1a1a"/><rect x="70" y="-35" width="35" height="35" fill="#f4f1de"/>
+      <rect x="-105" y="0" width="35" height="35" fill="#f4f1de"/><rect x="-70" y="0" width="35" height="35" fill="#1a1a1a"/><rect x="-35" y="0" width="35" height="35" fill="#f4f1de"/><rect x="0" y="0" width="35" height="35" fill="#1a1a1a"/><rect x="35" y="0" width="35" height="35" fill="#f4f1de"/><rect x="70" y="0" width="35" height="35" fill="#1a1a1a"/>
+      <rect x="-105" y="35" width="35" height="35" fill="#1a1a1a"/><rect x="-70" y="35" width="35" height="35" fill="#f4f1de"/><rect x="-35" y="35" width="35" height="35" fill="#1a1a1a"/><rect x="0" y="35" width="35" height="35" fill="#f4f1de"/><rect x="35" y="35" width="35" height="35" fill="#1a1a1a"/><rect x="70" y="35" width="35" height="35" fill="#f4f1de"/>
+      <rect x="-105" y="70" width="35" height="35" fill="#f4f1de"/><rect x="-70" y="70" width="35" height="35" fill="#1a1a1a"/><rect x="-35" y="70" width="35" height="35" fill="#f4f1de"/><rect x="0" y="70" width="35" height="35" fill="#1a1a1a"/><rect x="35" y="70" width="35" height="35" fill="#f4f1de"/><rect x="70" y="70" width="35" height="35" fill="#1a1a1a"/>
+    </g>
+  </g>
+
+  <!-- Confetti dots -->
+  <g>
+    <circle cx="120" cy="150" r="12" fill="#e63946"/>
+    <circle cx="300" cy="80" r="16" fill="#ffe156"/>
+    <circle cx="500" cy="220" r="10" fill="#00b4a6"/>
+    <circle cx="700" cy="120" r="18" fill="#f4f1de"/>
+    <circle cx="1650" cy="150" r="14" fill="#1a1a1a"/>
+    <circle cx="1750" cy="400" r="12" fill="#e63946"/>
+    <circle cx="1600" cy="650" r="16" fill="#ffe156"/>
+    <circle cx="80" cy="500" r="14" fill="#00b4a6"/>
+    <circle cx="250" cy="650" r="10" fill="#f4f1de"/>
+    <circle cx="1100" cy="80" r="12" fill="#1a1a1a"/>
+    <circle cx="1300" cy="300" r="18" fill="#e63946"/>
+    <circle cx="60" cy="950" r="12" fill="#ffe156"/>
+    <circle cx="1750" cy="950" r="16" fill="#00b4a6"/>
+    <circle cx="420" cy="1850" r="14" fill="#f4f1de"/>
+    <circle cx="900" cy="2150" r="10" fill="#1a1a1a"/>
+    <circle cx="1300" cy="2050" r="16" fill="#e63946"/>
+    <circle cx="1600" cy="2250" r="12" fill="#ffe156"/>
+    <circle cx="150" cy="2050" r="18" fill="#00b4a6"/>
+    <circle cx="700" cy="1700" r="10" fill="#1a1a1a"/>
+    <circle cx="1450" cy="1750" r="14" fill="#e63946"/>
+    <circle cx="50" cy="1350" r="12" fill="#ffe156"/>
+    <circle cx="1250" cy="650" r="10" fill="#f4f1de"/>
+    <circle cx="550" cy="400" r="14" fill="#1a1a1a"/>
+    <circle cx="1450" cy="500" r="10" fill="#ffe156"/>
+    <circle cx="950" cy="1950" r="12" fill="#00b4a6"/>
+  </g>
+</svg>

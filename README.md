@@ -14,34 +14,32 @@ with it — the more visual tension, the better.
 ## Files in this repo
 
 - `README.md` — this overview, brand notes, Etsy/Printify strategy
-- `posters/0X-*.md` — per-poster design brief, the exact AI generation prompt
-  (for regenerating/upscaling), and ready-to-paste Etsy listing copy
+- `posters/0X-*.md` — per-poster design brief and ready-to-paste Etsy listing
+  copy
+- `posters/assets/svg/0X-*.svg` — the master vector artwork (fully editable —
+  open in Illustrator/Inkscape/Figma to tweak colors, swap elements, etc.)
+- `posters/assets/png/0X-*.png` — print-ready 300 DPI exports (5400×7200px,
+  18×24in at 3:4) rendered directly from the SVGs — upload these straight to
+  Printify
+- `posters/assets/png/0X-*-preview.png` — small web previews
 - `PRINTIFY-SETUP.md` — product setup checklist for turning each design into
   a live Printify listing
 
-## Production status & next steps
+## Production notes
 
-A first-pass preview of each poster (1536×2048px, 3:4) was generated during
-this session using the Higgsfield `z_image` model from the prompts in each
-poster's brief. These previews were rendered in-chat but **could not be saved
-into this repo** — the sandbox's outbound network allowlist blocks the image
-CDN (`*.cloudfront.net`), so `curl`/`WebFetch` can't pull the binary files
-down to disk.
+Each poster is original hand-built vector artwork (SVG), rendered to 300 DPI
+PNGs with `cairosvg`. Because they're vector source files, you can re-export
+at any size Printify supports (12x16, 18x24, 24x36, etc. — all crop cleanly
+from the 3:4 master) or hand-edit colors/shapes directly in the SVG.
 
-To get print-ready master files:
+To re-render a different size/DPI from source:
 
-1. Re-run the prompt in each `posters/0X-*.md` file through `nano_banana_pro`
-   at `2k` or `4k` resolution (aspect ratio `2:3` for standard 16x24/24x36
-   posters, or `3:4` for 12x16/18x24).
-2. Run the result through the `upscale_image` tool to push it to print DPI
-   (aim for 150–300 DPI at your largest planned print size).
-3. Download the final PNG and drop it into `posters/assets/` (create the
-   folder), then upload directly to Printify's catalog.
+```
+python3 -c "import cairosvg; cairosvg.svg2png(url='posters/assets/svg/01-tsunami-static.svg', write_to='out.png', output_width=W, output_height=H)"
+```
 
-> Note: image generation in this workspace is metered (free-tier credits ran
-> out mid-session — only ~0.15 credits per `z_image` preview were available).
-> Re-running step 1 above from an account with credits will produce
-> publish-ready art in one pass.
+(keep `W:H` at a 3:4 ratio to match the artwork's composition, e.g. 3600x4800
+for 200 DPI at 18x24, or 2400x3200 for 12x16 at 200 DPI).
 
 ## Brand notes
 

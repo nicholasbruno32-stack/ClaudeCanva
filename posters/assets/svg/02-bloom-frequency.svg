@@ -1,0 +1,186 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1800 2400" width="1800" height="2400">
+  <defs>
+    <linearGradient id="bg2" gradientUnits="userSpaceOnUse" x1="900" y1="0" x2="900" y2="2400">
+      <stop offset="0%" stop-color="#1a0f3d"/>
+      <stop offset="45%" stop-color="#3b1f5c"/>
+      <stop offset="100%" stop-color="#0d0820"/>
+    </linearGradient>
+    <linearGradient id="riverGrad" gradientUnits="userSpaceOnUse" x1="900" y1="1950" x2="900" y2="2400">
+      <stop offset="0%" stop-color="#9fb8d9"/>
+      <stop offset="100%" stop-color="#3a2a5c"/>
+    </linearGradient>
+    <linearGradient id="drip0" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff2fb0"/><stop offset="100%" stop-color="#ff7a00"/></linearGradient>
+    <linearGradient id="drip1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#aef200"/><stop offset="100%" stop-color="#00e5ff"/></linearGradient>
+    <linearGradient id="drip2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#9b30ff"/><stop offset="100%" stop-color="#ff2fb0"/></linearGradient>
+    <linearGradient id="drip3" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fff35c"/><stop offset="100%" stop-color="#aef200"/></linearGradient>
+    <linearGradient id="drip4" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#00e5ff"/><stop offset="100%" stop-color="#9b30ff"/></linearGradient>
+    <linearGradient id="drip5" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7a00"/><stop offset="100%" stop-color="#fff35c"/></linearGradient>
+    <radialGradient id="wedgeGrad" cx="0" cy="0" r="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Night sky -->
+  <rect width="1800" height="2400" fill="url(#bg2)"/>
+
+  <!-- Moon glow -->
+  <circle cx="1300" cy="480" r="380" fill="#fdf3d8" opacity="0.10"/>
+  <circle cx="1300" cy="480" r="320" fill="#fdf3d8" opacity="0.16"/>
+
+  <!-- Op-art concentric rings -->
+  <g fill="none" stroke-width="9" opacity="0.5">
+    <circle cx="1300" cy="480" r="280" stroke="#ff2fb0"/>
+    <circle cx="1300" cy="480" r="360" stroke="#aef200"/>
+    <circle cx="1300" cy="480" r="440" stroke="#00e5ff"/>
+    <circle cx="1300" cy="480" r="520" stroke="#ff7a00"/>
+    <circle cx="1300" cy="480" r="600" stroke="#9b30ff"/>
+    <circle cx="1300" cy="480" r="680" stroke="#fff35c"/>
+  </g>
+
+  <!-- Moon disc + crescent -->
+  <circle cx="1300" cy="480" r="230" fill="#fdf3d8"/>
+  <circle cx="1395" cy="425" r="230" fill="url(#bg2)"/>
+
+  <!-- Distant treeline -->
+  <g fill="#16352a" opacity="0.9">
+    <ellipse cx="300" cy="1750" rx="130" ry="200"/>
+    <ellipse cx="500" cy="1750" rx="150" ry="220"/>
+    <ellipse cx="700" cy="1750" rx="140" ry="210"/>
+    <ellipse cx="900" cy="1750" rx="160" ry="230"/>
+    <ellipse cx="1100" cy="1750" rx="150" ry="210"/>
+    <ellipse cx="1300" cy="1750" rx="140" ry="200"/>
+    <ellipse cx="1550" cy="1750" rx="130" ry="190"/>
+  </g>
+
+  <!-- River -->
+  <path d="M0,2000 C200,1950 400,2050 600,1990 C800,1930 1000,2030 1200,1980 C1400,1930 1600,2010 1800,1970 L1800,2400 L0,2400 Z" fill="url(#riverGrad)"/>
+  <polygon points="1220,1985 1380,1985 1320,2350 1280,2350" fill="#fdf3d8" opacity="0.45"/>
+
+  <!-- LEFT ART NOUVEAU TREE -->
+  <path d="M150,2400 C140,2000 200,1550 320,1300 C400,1140 460,1080 490,1010 L520,1020 C500,1120 470,1250 460,1450 C440,1750 380,2100 350,2400 Z"
+        fill="#c9a227" stroke="#5a3d12" stroke-width="4"/>
+  <g fill="none" stroke="#5a3d12" stroke-width="10" stroke-linecap="round">
+    <path d="M500,1015 C460,950 400,900 350,865"/>
+    <path d="M500,1015 C545,935 610,885 660,855"/>
+    <path d="M495,1010 C500,940 540,880 580,840"/>
+  </g>
+  <g stroke="#16352a" stroke-width="3">
+    <ellipse cx="470" cy="950" rx="140" ry="110" fill="#1f4d3a"/>
+    <ellipse cx="380" cy="880" rx="100" ry="85" fill="#3f7d5c"/>
+    <ellipse cx="580" cy="900" rx="110" ry="90" fill="#2a5c43"/>
+    <ellipse cx="500" cy="820" rx="90" ry="75" fill="#3f7d5c"/>
+  </g>
+  <g fill="#e8d9a0">
+    <circle cx="430" cy="900" r="18"/>
+    <circle cx="560" cy="860" r="15"/>
+    <circle cx="500" cy="970" r="14"/>
+  </g>
+
+  <!-- RIGHT ART NOUVEAU TREE -->
+  <path d="M1650,2400 C1660,2000 1600,1550 1480,1300 C1400,1140 1340,1080 1310,1010 L1280,1020 C1300,1120 1330,1250 1340,1450 C1360,1750 1420,2100 1450,2400 Z"
+        fill="#c9a227" stroke="#5a3d12" stroke-width="4"/>
+  <g fill="none" stroke="#5a3d12" stroke-width="10" stroke-linecap="round">
+    <path d="M1300,1015 C1340,950 1400,900 1450,865"/>
+    <path d="M1300,1015 C1255,935 1190,885 1140,855"/>
+    <path d="M1305,1010 C1300,940 1260,880 1220,840"/>
+  </g>
+  <g stroke="#16352a" stroke-width="3">
+    <ellipse cx="1330" cy="950" rx="140" ry="110" fill="#1f4d3a"/>
+    <ellipse cx="1420" cy="880" rx="100" ry="85" fill="#3f7d5c"/>
+    <ellipse cx="1220" cy="900" rx="110" ry="90" fill="#2a5c43"/>
+    <ellipse cx="1300" cy="820" rx="90" ry="75" fill="#3f7d5c"/>
+  </g>
+  <g fill="#e8d9a0">
+    <circle cx="1370" cy="900" r="18"/>
+    <circle cx="1240" cy="860" r="15"/>
+    <circle cx="1300" cy="970" r="14"/>
+  </g>
+
+  <!-- KALEIDOSCOPE MANDALA overrunning the scene -->
+  <g style="mix-blend-mode:overlay" opacity="0.55">
+    <g transform="translate(900,1550)">
+      <path transform="rotate(0)"   fill="#ff2fb0" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(30)"  fill="#aef200" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(60)"  fill="#00e5ff" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(90)"  fill="#ff7a00" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(120)" fill="#9b30ff" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(150)" fill="#fff35c" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(180)" fill="#ff2fb0" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(210)" fill="#aef200" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(240)" fill="#00e5ff" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(270)" fill="#ff7a00" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(300)" fill="#9b30ff" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+      <path transform="rotate(330)" fill="#fff35c" d="M0,0 C70,80 110,230 60,400 C30,480 -30,480 -60,400 C-110,230 -70,80 0,0 Z"/>
+    </g>
+    <circle cx="900" cy="1550" r="90" fill="#fdf3d8"/>
+  </g>
+
+  <!-- Scattered psychedelic dots -->
+  <g opacity="0.65">
+    <circle cx="230" cy="320" r="22" fill="#ff2fb0"/>
+    <circle cx="760" cy="240" r="16" fill="#aef200"/>
+    <circle cx="1010" cy="340" r="20" fill="#00e5ff"/>
+    <circle cx="1620" cy="900" r="26" fill="#ff7a00"/>
+    <circle cx="120" cy="1180" r="18" fill="#fff35c"/>
+    <circle cx="1640" cy="1400" r="22" fill="#9b30ff"/>
+    <circle cx="380" cy="1450" r="14" fill="#00e5ff"/>
+    <circle cx="980" cy="700" r="16" fill="#ff2fb0"/>
+    <circle cx="1500" cy="300" r="14" fill="#fff35c"/>
+    <g fill="none" stroke="#aef200" stroke-width="6">
+      <circle cx="230" cy="320" r="40"/>
+    </g>
+    <g fill="none" stroke="#ff7a00" stroke-width="6">
+      <circle cx="1010" cy="340" r="38"/>
+    </g>
+    <g fill="none" stroke="#ff2fb0" stroke-width="6">
+      <circle cx="1620" cy="900" r="46"/>
+    </g>
+  </g>
+
+  <!-- Art Nouveau border frame -->
+  <rect x="50" y="50" width="1700" height="2300" fill="none" stroke="#d4af37" stroke-width="8"/>
+  <rect x="70" y="70" width="1660" height="2260" fill="none" stroke="#d4af37" stroke-width="3"/>
+
+  <!-- Corner flourishes -->
+  <g fill="none" stroke="#d4af37" stroke-width="6">
+    <path d="M50,50 C90,40 130,60 130,100 C130,140 90,160 50,150 C20,142 5,115 20,95 C33,78 56,83 58,103" transform="translate(10,10)"/>
+    <path d="M50,50 C90,40 130,60 130,100 C130,140 90,160 50,150 C20,142 5,115 20,95 C33,78 56,83 58,103" transform="translate(1740,10) scale(-1,1)"/>
+    <path d="M50,50 C90,40 130,60 130,100 C130,140 90,160 50,150 C20,142 5,115 20,95 C33,78 56,83 58,103" transform="translate(10,2390) scale(1,-1)"/>
+    <path d="M50,50 C90,40 130,60 130,100 C130,140 90,160 50,150 C20,142 5,115 20,95 C33,78 56,83 58,103" transform="translate(1740,2390) scale(-1,-1)"/>
+  </g>
+
+  <!-- Edge flower motifs -->
+  <g fill="#d4af37">
+    <g transform="translate(900,50)">
+      <circle r="10"/>
+      <circle cx="22" cy="0" r="13" opacity="0.8"/><circle cx="-22" cy="0" r="13" opacity="0.8"/>
+      <circle cx="0" cy="22" r="13" opacity="0.8"/><circle cx="0" cy="-22" r="13" opacity="0.8"/>
+    </g>
+    <g transform="translate(900,2350)">
+      <circle r="10"/>
+      <circle cx="22" cy="0" r="13" opacity="0.8"/><circle cx="-22" cy="0" r="13" opacity="0.8"/>
+      <circle cx="0" cy="22" r="13" opacity="0.8"/><circle cx="0" cy="-22" r="13" opacity="0.8"/>
+    </g>
+    <g transform="translate(50,1200)">
+      <circle r="10"/>
+      <circle cx="22" cy="0" r="13" opacity="0.8"/><circle cx="-22" cy="0" r="13" opacity="0.8"/>
+      <circle cx="0" cy="22" r="13" opacity="0.8"/><circle cx="0" cy="-22" r="13" opacity="0.8"/>
+    </g>
+    <g transform="translate(1750,1200)">
+      <circle r="10"/>
+      <circle cx="22" cy="0" r="13" opacity="0.8"/><circle cx="-22" cy="0" r="13" opacity="0.8"/>
+      <circle cx="0" cy="22" r="13" opacity="0.8"/><circle cx="0" cy="-22" r="13" opacity="0.8"/>
+    </g>
+  </g>
+
+  <!-- Melting psychedelic drips from the top border -->
+  <g stroke="#0d0820" stroke-width="2">
+    <path transform="translate(230,56)" fill="url(#drip0)" d="M-35,0 L35,0 C40,79 30,161 15,221 C8,240 -8,240 -15,221 C-30,161 -40,79 -35,0 Z"/>
+    <path transform="translate(520,56)" fill="url(#drip1)" d="M-35,0 L35,0 C40,132 30,268 15,368 C8,400 -8,400 -15,368 C-30,268 -40,132 -35,0 Z"/>
+    <path transform="translate(860,56)" fill="url(#drip2)" d="M-35,0 L35,0 C40,99 30,201 15,276 C8,300 -8,300 -15,276 C-30,201 -40,99 -35,0 Z"/>
+    <path transform="translate(1180,56)" fill="url(#drip3)" d="M-35,0 L35,0 C40,152 30,308 15,423 C8,460 -8,460 -15,423 C-30,308 -40,152 -35,0 Z"/>
+    <path transform="translate(1480,56)" fill="url(#drip4)" d="M-35,0 L35,0 C40,86 30,174 15,239 C8,260 -8,260 -15,239 C-30,174 -40,86 -35,0 Z"/>
+    <path transform="translate(1650,56)" fill="url(#drip5)" d="M-35,0 L35,0 C40,112 30,228 15,313 C8,340 -8,340 -15,313 C-30,228 -40,112 -35,0 Z"/>
+  </g>
+</svg>
