@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Embercrest Hollow</title>
+<link rel="stylesheet" href="style.css" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%231a1410'/><circle cx='16' cy='18' r='8' fill='%23d98c3a'/></svg>" />
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div id="vitals">
+      <div class="bar hp"><div class="bar-fill" id="hpFill"></div><span class="bar-label">VIGOR</span></div>
+      <div class="bar sp"><div class="bar-fill" id="spFill"></div><span class="bar-label">FOCUS</span></div>
+    </div>
+    <div id="bossBar" class="hidden">
+      <div class="boss-name" id="bossName">THE HOLLOW WARDEN</div>
+      <div class="bar boss"><div class="bar-fill" id="bossFill"></div></div>
+    </div>
+    <div id="reticle" class="hidden">◈</div>
+    <div id="lorePopup" class="hidden">
+      <div class="lore-title" id="loreTitle"></div>
+      <div class="lore-desc" id="loreDesc"></div>
+    </div>
+    <div id="centerMsg" class="hidden"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touchControls" class="hidden">
+    <div id="joystickZone"><div id="joystickThumb"></div></div>
+    <div id="touchButtons">
+      <button id="btnDodge" class="tbtn">DODGE</button>
+      <button id="btnAttack" class="tbtn primary">ATTACK</button>
+      <button id="btnLock" class="tbtn">LOCK-ON</button>
+    </div>
+  </div>
+
+  <!-- Intro overlay -->
+  <div id="intro">
+    <h1>EMBERCREST HOLLOW</h1>
+    <p class="tagline">"A vow of ash, kept long after the flame went out."</p>
+    <div class="controls-grid">
+      <div><b>Move</b><span>WASD / Left Stick / Joystick</span></div>
+      <div><b>Camera</b><span>Mouse drag / Right Stick / Drag screen</span></div>
+      <div><b>Dodge</b><span>Space / B / Dodge button</span></div>
+      <div><b>Attack</b><span>Left Click or J / X / Attack button</span></div>
+      <div><b>Lock-on</b><span>Tab or Q / RB / Lock-on button</span></div>
+    </div>
+    <button id="startBtn">ENTER THE HOLLOW</button>
+  </div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "./vendor/three.module.min.js"
+    }
+  }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
