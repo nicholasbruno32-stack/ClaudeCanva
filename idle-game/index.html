@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pixel Tycoon</title>
+  <meta name="description" content="A retro 8-bit idle tycoon game. Build a business empire from a single gumball machine to a moon base.">
+  <meta name="theme-color" content="#1a1c2c">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="crt" class="crt" aria-hidden="true"></div>
+
+  <header class="hud">
+    <div class="hud-row">
+      <h1 class="logo">PIXEL<span>TYCOON</span></h1>
+      <button id="buyMode" class="btn btn-mode" title="Change how many to buy (key: B)">BUY x1</button>
+    </div>
+    <div class="cash" aria-live="off">
+      <span class="cash-sign">$</span><span id="cash">0</span>
+    </div>
+    <div class="hud-row small">
+      <span id="ips">$0 /sec</span>
+      <span id="boostTag" class="boost hidden"></span>
+      <span id="qTag" class="qtag" title="Quarters: each unspent quarter adds +2% profit"></span>
+    </div>
+  </header>
+
+  <main id="view">
+    <section id="tab-biz" class="tab active" aria-label="Businesses"><div id="bizList" class="biz-list"></div></section>
+    <section id="tab-mgr" class="tab" aria-label="Managers"><p class="hint">Managers run a business forever, even while you're away.</p><div id="mgrList" class="card-list"></div></section>
+    <section id="tab-upg" class="tab" aria-label="Upgrades"><p class="hint">Cash upgrades multiply profit. Lost on prestige.</p><div id="upgList" class="card-list"></div></section>
+    <section id="tab-pre" class="tab" aria-label="Continue">
+      <div class="panel prestige-panel">
+        <div class="pp-head" id="ppIcon"></div>
+        <h2>INSERT COIN</h2>
+        <p>Reset your empire to collect <b>Quarters</b>. Each unspent quarter gives <b>+2% profit</b> forever.</p>
+        <div class="pp-stats">
+          <div><small>YOU HAVE</small><b id="qHave">0</b></div>
+          <div><small>BONUS</small><b id="qBonus">+0%</b></div>
+          <div><small>ON RESET</small><b id="qGain" class="gain">+0</b></div>
+        </div>
+        <p class="hint" id="qHint"></p>
+        <button id="prestigeBtn" class="btn btn-big">CONTINUE?</button>
+      </div>
+      <h3 class="section-title">ARCADE PERKS</h3>
+      <p class="hint">Permanent. Spending quarters removes their 2% bonus, so choose carefully.</p>
+      <div id="perkList" class="card-list"></div>
+    </section>
+    <section id="tab-menu" class="tab" aria-label="Menu">
+      <div class="panel">
+        <h2>STATS</h2>
+        <dl id="stats" class="stats"></dl>
+      </div>
+      <div class="panel">
+        <h2>OPTIONS</h2>
+        <div class="opt-row"><span>Sound</span><button id="optSound" class="btn btn-small">ON</button></div>
+        <div class="opt-row"><span>CRT scanlines</span><button id="optCrt" class="btn btn-small">ON</button></div>
+        <div class="opt-row"><span>Save</span><button id="optSave" class="btn btn-small">SAVE NOW</button></div>
+        <div class="opt-row"><span>Export / import</span><span><button id="optExport" class="btn btn-small">EXPORT</button> <button id="optImport" class="btn btn-small">IMPORT</button></span></div>
+        <div class="opt-row"><span>Wipe everything</span><button id="optReset" class="btn btn-small btn-danger">RESET</button></div>
+        <p class="hint">Keys: 1–0 run a business, B cycles buy amount. Progress autosaves in this browser.</p>
+      </div>
+    </section>
+  </main>
+
+  <nav class="tabs" role="tablist">
+    <button class="tabbtn active" data-tab="biz" role="tab">BIZ</button>
+    <button class="tabbtn" data-tab="mgr" role="tab">STAFF<i class="dot hidden" id="dotMgr"></i></button>
+    <button class="tabbtn" data-tab="upg" role="tab">UPGR<i class="dot hidden" id="dotUpg"></i></button>
+    <button class="tabbtn" data-tab="pre" role="tab">COIN<i class="dot hidden" id="dotPre"></i></button>
+    <button class="tabbtn" data-tab="menu" role="tab">MENU</button>
+  </nav>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <button id="bonusToken" class="bonus-token hidden" aria-label="Bonus token! Click it"></button>
+
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <h2 id="modalTitle"></h2>
+      <div id="modalBody"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="sprites.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>

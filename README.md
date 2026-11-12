@@ -51,3 +51,7 @@ silhouette (wave, forest, canyon) so the chaos reads as "nature breaking
 through" rather than pure noise. Keep this pairing formula for future drops —
 it's a strong, repeatable hook for SEO ("ukiyo-e x vaporwave", "art nouveau x
 psychedelic", "memphis x desert").
+
+## Pixel Tycoon (idle game)
+
+A retro 8-bit idle tycoon game lives in [`idle-game/`](idle-game/README.md). Open `idle-game/index.html` in a browser to play.
