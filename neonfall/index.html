@@ -1,0 +1,1286 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- ARTIFACT-START -->
+<title>Neonfall Idle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: sticky HUD + tab rail over a single working column; slanted street-pop panels on a deep indigo night. Deliberately single-theme (neon night city). */
+:root{
+  color-scheme:dark;
+  --night:#0f0b1f; --panel:#1b1534; --panel2:#251d47; --line:#3b2f6e;
+  --text:#f4f0ff; --muted:#a99fd0;
+  --hot:#ff2e88; --cyan:#19e3ff; --sun:#ffcc33;
+  --volt:#ffd23f; --tide:#22d3ee; --ember:#ff4d6d; --bloom:#7cf05a;
+  --r3:#5aa2ff; --r4:#c77dff; --r5:#ffb627;
+  --good:#7cf05a; --bad:#ff4d6d;
+  --f-display:"Bungee","Impact","Arial Black",sans-serif;
+  --f-body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-data:"Chakra Petch","Rubik",ui-monospace,monospace;
+  --cut:14px;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  margin:0;background:var(--night);color:var(--text);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,46,136,.045) 0 2px, transparent 2px 22px),
+    radial-gradient(1200px 500px at 85% -10%, rgba(25,227,255,.13), transparent 60%),
+    radial-gradient(900px 500px at -10% 30%, rgba(255,46,136,.12), transparent 60%);
+  background-attachment:fixed;
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--night)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* HUD */
+.hud{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(15,11,31,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.hud .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-block:10px}
+.logo{font-family:var(--f-display);font-size:24px;letter-spacing:.02em;line-height:1;display:flex;align-items:baseline;gap:8px}
+.logo b{color:var(--hot);text-shadow:2px 2px 0 var(--cyan)}
+.logo small{font-family:var(--f-data);font-size:11px;color:var(--muted);letter-spacing:.18em;text-transform:uppercase}
+.res{display:flex;flex-wrap:wrap;gap:6px;margin-left:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 6px;background:var(--panel);border:1px solid var(--line);font-family:var(--f-data);font-weight:700;font-variant-numeric:tabular-nums;font-size:13px;transform:skewX(-8deg)}
+.chip>*{transform:skewX(8deg)}
+.chip i{width:16px;height:16px;display:inline-block;border-radius:50%;flex:none}
+.chip .lbl{font-weight:500;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.i-gold{background:radial-gradient(circle at 35% 35%,#fff3b0,#ffb627 55%,#a86a00)}
+.i-data{background:radial-gradient(circle at 35% 35%,#d4fbff,#19e3ff 55%,#0a6a80);border-radius:3px!important;transform:rotate(45deg) scale(.8)}
+.i-prism{background:conic-gradient(from 0deg,#ff2e88,#c77dff,#19e3ff,#ffd23f,#ff2e88);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border-radius:0!important}
+.i-ticket{background:var(--hot);border-radius:3px!important;height:12px!important}
+.i-spin{background:conic-gradient(var(--sun) 0 25%,var(--hot) 0 50%,var(--cyan) 0 75%,var(--bloom) 0)}
+.heat{color:var(--sun)}
+
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;flex:none;background:transparent;border:0;padding:8px 16px;font-family:var(--f-display);font-size:14px;color:var(--muted);transform:skewX(-10deg)}
+.tab span{display:inline-block;transform:skewX(10deg)}
+.tab[aria-selected="true"]{background:var(--hot);color:#fff}
+.tab:not([aria-selected="true"]):hover{color:var(--text);background:var(--panel)}
+.dot{position:absolute;top:4px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--sun);box-shadow:0 0 8px var(--sun)}
+
+main{padding-block:18px 60px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px}
+@media (max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+.panel{position:relative;background:var(--panel);padding:16px;min-width:0;
+  clip-path:polygon(0 0,calc(100% - var(--cut)) 0,100% var(--cut),100% 100%,var(--cut) 100%,0 calc(100% - var(--cut)));
+  box-shadow:inset 0 0 0 1px var(--line)}
+.panel h2,.panel h3{margin:0 0 10px;font-family:var(--f-display);font-weight:400;line-height:1.1;text-wrap:balance}
+.panel h2{font-size:22px}.panel h3{font-size:16px}
+.eyebrow{font-family:var(--f-data);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);margin:0 0 4px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.spread{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.num{font-family:var(--f-data);font-weight:700;font-variant-numeric:tabular-nums}
+
+.btn{border:0;background:var(--hot);color:#fff;padding:10px 18px;font-family:var(--f-display);font-size:14px;letter-spacing:.02em;transform:skewX(-10deg);box-shadow:4px 4px 0 var(--cyan);transition:transform .08s, box-shadow .08s}
+.btn>span{display:inline-block;transform:skewX(10deg)}
+.btn:hover:not(:disabled){box-shadow:6px 6px 0 var(--cyan)}
+.btn:active:not(:disabled){transform:skewX(-10deg) translate(3px,3px);box-shadow:1px 1px 0 var(--cyan)}
+.btn:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.alt{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--line),3px 3px 0 var(--hot)}
+.btn.gold{background:var(--sun);color:#1a1030;box-shadow:4px 4px 0 var(--hot)}
+.btn.big{font-size:18px;padding:14px 26px}
+.btn.sm{font-size:12px;padding:6px 12px;box-shadow:3px 3px 0 var(--cyan)}
+.btn.sm.alt{box-shadow:inset 0 0 0 1px var(--line),2px 2px 0 var(--hot)}
+.cost{font-family:var(--f-data);font-size:11px;opacity:.85;display:block;letter-spacing:.04em}
+.toggle[aria-pressed="true"]{background:var(--cyan);color:#10102a;box-shadow:4px 4px 0 var(--hot)}
+
+/* portraits */
+.pt{display:block;width:100%;height:100%}
+.stars{color:var(--r5);letter-spacing:1px;font-size:13px;line-height:1}
+.pips{display:inline-flex;gap:3px}
+.pips i{width:9px;height:9px;transform:rotate(45deg);border:1.5px solid var(--hot);display:inline-block}
+.pips i.on{background:var(--hot);box-shadow:0 0 6px var(--hot)}
+.tag{display:inline-block;font-family:var(--f-data);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;background:var(--panel2);border:1px solid var(--line)}
+.el-volt{--el:var(--volt)}.el-tide{--el:var(--tide)}.el-ember{--el:var(--ember)}.el-bloom{--el:var(--bloom)}
+.tag.el{color:var(--el);border-color:var(--el)}
+
+/* squad strip */
+.squad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.slot5{aspect-ratio:5/6;max-width:100%;background:var(--panel2);clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);position:relative;border:0;padding:0;overflow:hidden}
+.slot5.empty{display:grid;place-items:center;color:var(--muted);font-family:var(--f-display);font-size:22px}
+.slot5 .lv{position:absolute;left:12%;bottom:4px;font-family:var(--f-data);font-weight:700;font-size:11px;background:rgba(15,11,31,.85);padding:0 4px}
+
+/* arena */
+.arena{position:relative;display:grid;gap:10px;padding:14px 10px;background:
+   linear-gradient(180deg,rgba(255,46,136,.08),transparent 40%,transparent 60%,rgba(25,227,255,.08)),
+   repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 40px),#120d26;
+  min-height:330px;overflow:hidden}
+.side{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;align-items:end}
+.side.foe{align-items:start}
+.vs{font-family:var(--f-display);text-align:center;color:var(--muted);font-size:13px;letter-spacing:.2em;min-height:20px}
+.unit{position:relative;min-width:0;transition:transform .15s,filter .3s,opacity .3s}
+.unit .uport{aspect-ratio:5/6;max-width:100%;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);box-shadow:inset 0 0 0 2px var(--el)}
+.unit .uname{display:block;font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px}
+.bar{height:6px;background:#2a2346;position:relative;margin-top:3px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--good);transition:width .25s}
+.side.foe .bar.hp i{background:var(--ember)}
+.bar i.sh{background:rgba(255,255,255,.75);left:auto;right:0}
+.bar.en{height:3px}.bar.en i{background:var(--cyan)}
+.bar.en.full i{background:var(--sun);box-shadow:0 0 6px var(--sun)}
+.unit.act{transform:translateY(-8px) scale(1.06);z-index:2}
+.side.foe .unit.act{transform:translateY(8px) scale(1.06)}
+.unit.hit{animation:shake .25s}
+.unit.dead{filter:grayscale(1) brightness(.4);opacity:.6}
+.unit.taunt .uport{box-shadow:inset 0 0 0 3px #fff}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.float{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-family:var(--f-display);font-size:15px;pointer-events:none;animation:floatUp .9s forwards;white-space:nowrap;text-shadow:2px 2px 0 #000;z-index:3}
+.float.crit{color:var(--sun);font-size:19px}.float.heal{color:var(--good)}.float.adv{color:var(--el,#fff)}.float.shd{color:#fff;font-size:12px}
+@keyframes floatUp{from{opacity:1;transform:translate(-50%,0)}to{opacity:0;transform:translate(-50%,-34px)}}
+.callout{position:absolute;inset:0;display:grid;place-items:center;background:rgba(15,11,31,.75);z-index:5;text-align:center;padding:16px}
+.callout h3{font-family:var(--f-display);font-size:30px;margin:0;font-weight:400}
+.callout.win h3{color:var(--sun);text-shadow:3px 3px 0 var(--hot)}
+.callout.lose h3{color:var(--ember)}
+.blog{font-family:var(--f-data);font-size:12px;color:var(--muted);min-height:18px;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* AFK stash */
+.stash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stash div{background:var(--panel2);padding:8px 10px}
+.stash .num{font-size:18px;display:block}
+.meter{height:10px;background:var(--panel2);position:relative;overflow:hidden;margin:6px 0}
+.meter i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--cyan),var(--hot))}
+.heatbar i{background:linear-gradient(90deg,var(--sun),var(--hot))}
+
+/* agent cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.card{background:transparent;border:0;padding:0;text-align:left;position:relative;min-width:0}
+.card .art{aspect-ratio:5/6;max-width:100%;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);position:relative;box-shadow:inset 0 0 0 3px var(--rc)}
+.card .art .pt{transition:transform .25s}
+.card:hover .art .pt{transform:scale(1.05)}
+.card.locked .art{filter:grayscale(1) brightness(.35)}
+.card .meta{padding:6px 4px 0}
+.card .nm{font-family:var(--f-display);font-size:14px;line-height:1.1}
+.card .sub{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--muted);margin-top:3px}
+.card .insq{position:absolute;top:6px;right:10%;background:var(--hot);color:#fff;font-family:var(--f-data);font-size:10px;font-weight:700;padding:1px 6px;letter-spacing:.1em}
+.card .lockmsg{position:absolute;inset:auto 0 40% 0;text-align:center;font-family:var(--f-display);font-size:12px;color:var(--muted)}
+.r3{--rc:var(--r3)}.r4{--rc:var(--r4)}.r5{--rc:var(--r5)}
+
+/* modal */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(8,5,18,.82);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:calc(20px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 40px max(12px,env(safe-area-inset-left,0px))}
+.modal>.panel{width:100%;max-width:880px;background:var(--panel)}
+.x{position:absolute;top:10px;right:18px;background:var(--panel2);border:1px solid var(--line);width:36px;height:36px;font-size:18px;z-index:2}
+.detail{display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+@media (max-width:640px){.detail{grid-template-columns:minmax(0,1fr)}.detail .bigart{max-width:220px}}
+.bigart{aspect-ratio:5/6;max-width:100%;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);box-shadow:inset 0 0 0 3px var(--rc)}
+.statgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.statgrid div{background:var(--panel2);padding:6px 8px}
+.statgrid span{display:block;font-size:11px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.gslots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gslot{background:var(--panel2);border:1px solid var(--line);padding:8px;text-align:left;min-height:72px;min-width:0;position:relative}
+.gslot.filled{border-color:var(--gc)}
+.gslot .k{font-family:var(--f-data);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.gslot .gn{display:block;font-weight:700;font-size:13px;color:var(--gc,var(--text));overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gslot .gs{font-size:12px;color:var(--muted)}
+@media (max-width:480px){.gslots{grid-template-columns:repeat(2,minmax(0,1fr))}.statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.skill{background:var(--panel2);padding:8px 10px;font-size:13px}
+.skill b{font-family:var(--f-data);color:var(--cyan);letter-spacing:.04em}
+
+/* gear list */
+.glist{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.gitem{background:var(--panel2);border-left:4px solid var(--gc);padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.gitem .gn{font-weight:700;color:var(--gc)}
+.gitem .ln{font-size:12px;color:var(--muted)}
+.gitem .ln b{color:var(--text);font-family:var(--f-data)}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+
+/* summon */
+.banner{position:relative;overflow:hidden;min-height:300px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch;padding:0}
+.banner .bart{position:relative;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%)}
+.banner .btxt{padding:22px;display:flex;flex-direction:column;gap:10px;justify-content:center;position:relative;z-index:1}
+.banner h2{font-size:34px;line-height:1;margin:0;font-family:var(--f-display);font-weight:400;text-shadow:3px 3px 0 var(--hot)}
+@media (max-width:640px){.banner{grid-template-columns:minmax(0,1fr)}.banner .bart{height:240px;clip-path:polygon(0 0,100% 0,100% 85%,0 100%)}}
+.focus{display:flex;flex-wrap:wrap;gap:6px}
+.focus button{width:52px;height:62px;padding:0;border:0;background:none;clip-path:polygon(10% 0,100% 0,90% 100%,0 100%);opacity:.5}
+.focus button[aria-pressed="true"]{opacity:1;outline:2px solid var(--r5);outline-offset:-2px}
+.reveal{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:560px){.reveal{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.rcard{opacity:0;animation:flipIn .45s forwards;position:relative;min-width:0}
+.rcard .art{aspect-ratio:5/6;max-width:100%;clip-path:polygon(8% 0,100% 0,92% 100%,0 100%);box-shadow:inset 0 0 0 3px var(--rc)}
+.rcard.r5 .art{animation:glow 1.2s infinite alternate}
+.rcard .nm{font-family:var(--f-display);font-size:12px;margin-top:4px;line-height:1.1}
+.rcard .badge{position:absolute;z-index:2;top:4px;left:12%;font-family:var(--f-data);font-size:10px;font-weight:700;padding:1px 5px;background:var(--hot);color:#fff}
+.rcard .badge.asc{background:var(--cyan);color:#10102a}
+@keyframes flipIn{from{opacity:0;transform:rotateY(90deg) scale(.8)}to{opacity:1;transform:none}}
+@keyframes glow{from{filter:drop-shadow(0 0 0 var(--r5))}to{filter:drop-shadow(0 0 10px var(--r5)) brightness(1.15)}}
+.hist{display:flex;flex-wrap:wrap;gap:4px}
+.hist span{font-size:12px;padding:2px 6px;background:var(--panel2);border-left:3px solid var(--rc)}
+table.rates{border-collapse:collapse;width:100%;font-size:13px}
+table.rates td{padding:4px 0;border-bottom:1px solid var(--line)}
+table.rates td:last-child{text-align:right;font-family:var(--f-data);font-weight:700}
+
+/* dial */
+.dialwrap{position:relative;width:min(100%,360px);aspect-ratio:1;margin:0 auto}
+.dialwrap svg{width:100%;height:100%;display:block}
+#wheel{transform-origin:50% 50%;transition:transform 4.2s cubic-bezier(.12,.75,.12,1)}
+.pointer{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid var(--hot);filter:drop-shadow(2px 2px 0 var(--cyan));z-index:2}
+
+/* node grid */
+.nodes{width:100%;height:auto;display:block}
+.nodes .n{cursor:default}
+.nodes .n.ready{cursor:pointer}
+.nodes .n.ready polygon{animation:pulse 1s infinite alternate}
+@keyframes pulse{from{filter:none}to{filter:drop-shadow(0 0 7px var(--sun))}}
+.nodelist{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:12px}
+.nodeitem{background:var(--panel2);padding:8px 10px;border-left:3px solid var(--line);display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
+.nodeitem.ready{border-color:var(--sun)}
+.nodeitem.claimed{opacity:.5;border-color:var(--good)}
+.nodeitem .t{font-family:var(--f-data);font-weight:700;font-size:12px;letter-spacing:.06em;color:var(--cyan)}
+
+/* toasts */
+.toasts{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:8px;z-index:60;max-width:min(360px,calc(100vw - 32px))}
+.toast{background:var(--panel2);border-left:4px solid var(--hot);padding:10px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.5);animation:tin .25s}
+.toast.good{border-color:var(--good)}.toast.gold{border-color:var(--r5)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}#wheel{transition-duration:.6s!important}}
+</style>
+
+<header class="hud">
+  <div class="wrap">
+    <div class="logo"><span>NEON<b>FALL</b></span><small>idle pantheon</small></div>
+    <div class="res" id="res"></div>
+  </div>
+  <div class="wrap"><nav class="tabs" id="tabs" role="tablist" aria-label="Game sections"></nav></div>
+</header>
+<main class="wrap" id="main"></main>
+<div id="modalRoot"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* =========================================================
+   NEONFALL IDLE — original idle gacha RPG
+   Agents carry "echoes" of old myths through a neon city.
+   ========================================================= */
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const rnd = Math.random;
+const pick = a => a[Math.floor(rnd() * a.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = n => { n = Math.floor(n); return n >= 1e6 ? (n / 1e6).toFixed(2) + 'M' : n >= 1e4 ? (n / 1e3).toFixed(1) + 'K' : n.toLocaleString('en-US'); };
+const dur = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), ss = s % 60; return h ? `${h}h ${m}m` : m ? `${m}m ${ss}s` : `${ss}s`; };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const yesterday = () => { const d = new Date(Date.now() - 864e5); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+function weighted(list, wkey = 'w') { const t = list.reduce((a, x) => a + x[wkey], 0); let r = rnd() * t; for (const x of list) { if ((r -= x[wkey]) < 0) return x; } return list[list.length - 1]; }
+
+// ---------- static data ----------
+const ELEM = {
+  volt:  { n: 'Volt',  c: '#ffd23f', beats: 'tide' },
+  tide:  { n: 'Tide',  c: '#22d3ee', beats: 'ember' },
+  ember: { n: 'Ember', c: '#ff4d6d', beats: 'bloom' },
+  bloom: { n: 'Bloom', c: '#7cf05a', beats: 'volt' },
+};
+const ROLE = {
+  striker: { n: 'Striker', hp: 900,  atk: 125, def: 45, spd: 106,
+    basic: 'Hits one foe for 105% ATK.', ult: 'Hits the weakest foe for 270% ATK.' },
+  bulwark: { n: 'Bulwark', hp: 1550, atk: 72,  def: 95, spd: 96,
+    basic: 'Hits for 85% ATK and shields self for 6% max HP.', ult: 'Taunts for 2 turns and shields every ally for 14% of own max HP.' },
+  mender:  { n: 'Mender',  hp: 1050, atk: 88,  def: 58, spd: 102,
+    basic: 'Heals the most injured ally for 190% ATK, or attacks for 90% if everyone is above 85% HP.', ult: 'Heals all allies for 160% ATK.' },
+  hexer:   { n: 'Hexer',   hp: 960,  atk: 108, def: 52, spd: 110,
+    basic: 'Hits one foe for 100% ATK.', ult: 'Hits all foes for 115% ATK and knocks their turn meter back 20%.' },
+};
+const RAR_M = { 3: 1, 4: 1.16, 5: 1.34 };
+
+const CHARS = [
+  { id: 'kaida',  name: 'Kaida Vex',     title: 'Storm Drummer',  rar: 5, el: 'volt',  role: 'striker', ult: 'Skyskin Breakbeat', echo: 'Carries the echo of a thunder god who beat the sky like a drum.',
+    art: { hair: 'spiky', hc: '#f2f2ff', skin: '#f1c7a5', out: '#2b2bff', acc: 'headphones', eye: '#ffd23f' } },
+  { id: 'sol',    name: 'Sol Marrow',    title: 'Ashen Phoenix',  rar: 5, el: 'ember', role: 'mender',  ult: 'Second Sunrise', echo: 'Carries the echo of the firebird that burns down and comes back.',
+    art: { hair: 'long', hc: '#ff7a2f', skin: '#c98b62', out: '#fff1e0', acc: 'halo', eye: '#ff4d6d' } },
+  { id: 'nyra',   name: 'Nyra Hollow',   title: 'Tidewitch',      rar: 5, el: 'tide',  role: 'hexer',   ult: 'Spring Tide', echo: 'Carries the echo of the moon that drags the sea behind it.',
+    art: { hair: 'bob', hc: '#3d2a8a', skin: '#f6d6c4', out: '#0a1a3a', acc: 'earrings', eye: '#22d3ee' } },
+  { id: 'brakk',  name: 'Brakk Ironroot',title: 'Grove Titan',    rar: 5, el: 'bloom', role: 'bulwark', ult: 'Canopy Hold', echo: 'Carries the echo of the giant who held the forest roof on his back.',
+    art: { hair: 'mohawk', hc: '#3fbf5a', skin: '#8a5a3c', out: '#2f2f38', acc: 'horns', eye: '#7cf05a' } },
+  { id: 'oriel',  name: 'Oriel Null',    title: 'Static Oracle',  rar: 5, el: 'volt',  role: 'hexer',   ult: 'Dead Air', echo: 'Carries the echo of a seer who heard tomorrow in radio noise.',
+    art: { hair: 'undercut', hc: '#e8e8e8', skin: '#e9b99a', out: '#141414', acc: 'visor', eye: '#ffd23f' } },
+
+  { id: 'juno',   name: 'Juno Rift',     title: 'Undertow',       rar: 4, el: 'tide',  role: 'striker', ult: 'Riptide Cut', echo: 'Echo of a river spirit that drowned bridges.',
+    art: { hair: 'side', hc: '#1fa2ff', skin: '#f3cfb3', out: '#16213d', acc: 'mask', eye: '#22d3ee' } },
+  { id: 'mako',   name: 'Mako Teeth',    title: 'Cinder Hound',   rar: 4, el: 'ember', role: 'striker', ult: 'Hellmouth', echo: 'Echo of the wolf that guards the burning gate.',
+    art: { hair: 'spiky', hc: '#d6243f', skin: '#a8714f', out: '#1d1d1d', acc: 'horns', eye: '#ffcc33' } },
+  { id: 'pip',    name: 'Pip Lark',      title: 'Orchard Sprite', rar: 4, el: 'bloom', role: 'mender',  ult: 'First Harvest', echo: 'Echo of the spirit that ripens fruit overnight.',
+    art: { hair: 'buns', hc: '#ff8fc7', skin: '#f7dcc8', out: '#2c6e3a', acc: 'earrings', eye: '#7cf05a' } },
+  { id: 'dex',    name: 'Dex Halo',      title: 'Gatekeeper',     rar: 4, el: 'volt',  role: 'bulwark', ult: 'Lockdown', echo: 'Echo of the doorway god with two faces.',
+    art: { hair: 'undercut', hc: '#ffd23f', skin: '#7b4a33', out: '#3a3a8a', acc: 'visor', eye: '#ffffff' } },
+  { id: 'vesper', name: 'Vesper Kine',   title: 'Ash Widow',      rar: 4, el: 'ember', role: 'hexer',   ult: 'Smoke Veil', echo: 'Echo of a spider queen who wove with embers.',
+    art: { hair: 'long', hc: '#1b1b24', skin: '#f0d2c0', out: '#5a0f2a', acc: 'mask', eye: '#ff4d6d' } },
+  { id: 'rue',    name: 'Rue Aster',     title: 'Rainmaker',      rar: 4, el: 'tide',  role: 'mender',  ult: 'Monsoon Hymn', echo: 'Echo of the priest who sang the rain down.',
+    art: { hair: 'side', hc: '#f4f4ff', skin: '#c58d6a', out: '#1e5f7a', acc: 'headphones', eye: '#22d3ee' } },
+
+  { id: 'tano',   name: 'Tano',          title: 'Vine Runner',    rar: 3, el: 'bloom', role: 'striker', ult: 'Thornrush', echo: 'Echo of a minor field spirit.',
+    art: { hair: 'spiky', hc: '#2e8b3e', skin: '#d9a582', out: '#ff9f1c', acc: 'none', eye: '#7cf05a' } },
+  { id: 'wick',   name: 'Wick',          title: 'Lampwarden',     rar: 3, el: 'ember', role: 'bulwark', ult: 'Hearthwall', echo: 'Echo of a household fire spirit.',
+    art: { hair: 'bob', hc: '#ff8a3d', skin: '#f4cdb0', out: '#3b2a5a', acc: 'scarf', eye: '#ff4d6d' } },
+  { id: 'lumi',   name: 'Lumi',          title: 'Puddle Saint',   rar: 3, el: 'tide',  role: 'mender',  ult: 'Rinse', echo: 'Echo of a spring that heals small cuts.',
+    art: { hair: 'buns', hc: '#6fb7ff', skin: '#f6dccb', out: '#ffffff', acc: 'none', eye: '#22d3ee' } },
+  { id: 'ratchet',name: 'Ratchet',       title: 'Spark Punk',     rar: 3, el: 'volt',  role: 'striker', ult: 'Shortcircuit', echo: 'Echo of a mischievous lightning imp.',
+    art: { hair: 'mohawk', hc: '#ff2e88', skin: '#b67a55', out: '#222', acc: 'visor', eye: '#ffd23f' } },
+  { id: 'sable',  name: 'Sable',         title: 'Moss Hex',       rar: 3, el: 'bloom', role: 'hexer',   ult: 'Rot Bloom', echo: 'Echo of a swamp witch.',
+    art: { hair: 'long', hc: '#4b2e6b', skin: '#e5c0a6', out: '#1f3b2a', acc: 'earrings', eye: '#7cf05a' } },
+];
+const CH = Object.fromEntries(CHARS.map(c => [c.id, c]));
+
+const SLOTS = [
+  { k: 'weapon', n: 'Weapon', kind: 'weapon' },
+  { k: 'jacket', n: 'Jacket', kind: 'jacket' },
+  { k: 'kicks',  n: 'Kicks',  kind: 'kicks' },
+  { k: 'mod',    n: 'Mod',    kind: 'mod' },
+  { k: 'rune1',  n: 'Rune I', kind: 'rune' },
+  { k: 'rune2',  n: 'Rune II',kind: 'rune' },
+];
+const GRAR = [ { n: 'Common', c: '#9aa3b8' }, { n: 'Rare', c: '#4da3ff' }, { n: 'Epic', c: '#c77dff' }, { n: 'Legendary', c: '#ffb627' } ];
+const GNAMES = {
+  weapon: ['Pipe Wrench', 'Arc Baton', 'Rail Katana', 'Godwire Blade'],
+  jacket: ['Street Hoodie', 'Kevlar Bomber', 'Reactive Coat', 'Myth-Plate Parka'],
+  kicks:  ['Beat Sneakers', 'Grip Trainers', 'Mag Runners', 'Skybreak Kicks'],
+  mod:    ['Cheap Chip', 'Overclock Chip', 'Neural Mod', 'Oracle Core'],
+};
+const SETS = {
+  fury:  { n: 'Fury',  d: '+15% ATK',     ap: a => { a.atkP += 15; } },
+  aegis: { n: 'Aegis', d: '+18% HP',      ap: a => { a.hpP += 18; } },
+  rush:  { n: 'Rush',  d: '+12 SPD',      ap: a => { a.spd += 12; } },
+  edge:  { n: 'Edge',  d: '+12% CRIT',    ap: a => { a.crit += 12; } },
+  mercy: { n: 'Mercy', d: '+25% healing', ap: a => { a.heal += 25; } },
+};
+const STATN = { hp: 'HP', atk: 'ATK', def: 'DEF', spd: 'SPD', crit: 'CRIT', cdmg: 'CRIT DMG', atkP: 'ATK', hpP: 'HP', defP: 'DEF', heal: 'Healing' };
+const PCT = new Set(['crit', 'cdmg', 'atkP', 'hpP', 'defP', 'heal']);
+const showStat = (k, v) => `${STATN[k]} +${PCT.has(k) ? v.toFixed(1).replace(/\.0$/, '') + '%' : Math.round(v)}`;
+
+const DISTRICTS = ['Lowtown Arcades', 'Chrome Market', 'Tidewall Docks', 'Ember Row', 'Greenhouse Blocks', 'Skyline Spire', 'The Static', 'Undercity Rail', 'Mirror Mall', 'Crown Antenna'];
+const FOES = ['Rift Hound', 'Static Wraith', 'Gutter Shade', 'Neon Ghoul', 'Glitch Knight', 'Smog Imp', 'Hollow Courier', 'Wire Mantis'];
+
+// Node rewards for active play time (minutes today)
+const PLAY_NODES = [
+  { m: 1,   r: { gold: 2000 } },
+  { m: 3,   r: { spins: 1 } },
+  { m: 5,   r: { prisms: 100 } },
+  { m: 8,   r: { tickets: 1 } },
+  { m: 12,  r: { items: [{ slot: 'gear', minRar: 1 }] } },
+  { m: 15,  r: { prisms: 150 } },
+  { m: 20,  r: { spins: 1, data: 3000 } },
+  { m: 30,  r: { tickets: 2 } },
+  { m: 45,  r: { items: [{ slot: 'gear', minRar: 2 }] } },
+  { m: 60,  r: { prisms: 300 } },
+  { m: 90,  r: { spins: 2, gold: 10000 } },
+  { m: 120, r: { tickets: 3, items: [{ slot: 'rune', rar: 3 }] } },
+];
+const LOGIN_NODES = [
+  { r: { gold: 3000 } },
+  { r: { tickets: 1 } },
+  { r: { prisms: 200 } },
+  { r: { items: [{ slot: 'gear', minRar: 2 }] } },
+  { r: { spins: 2 } },
+  { r: { prisms: 300 } },
+  { r: { tickets: 5, items: [{ slot: 'weapon', rar: 3 }] } },
+];
+const DIAL = [
+  { l: '3K Gold',   r: { gold: 3000 },  w: 24, c: '#ffd23f' },
+  { l: '2K Data',   r: { data: 2000 },  w: 20, c: '#22d3ee' },
+  { l: '100 Prisms',r: { prisms: 100 }, w: 16, c: '#c77dff' },
+  { l: 'Ticket',    r: { tickets: 1 },  w: 12, c: '#ff2e88' },
+  { l: 'Gear Crate',r: { items: [{ slot: 'gear', minRar: 1 }] }, w: 12, c: '#7cf05a' },
+  { l: '300 Prisms',r: { prisms: 300 }, w: 7,  c: '#9b5cff' },
+  { l: '3 Tickets', r: { tickets: 3 },  w: 5,  c: '#ff7a2f' },
+  { l: 'JACKPOT',   r: { prisms: 1000, items: [{ slot: 'rune', rar: 3 }] }, w: 4, c: '#ffffff' },
+];
+const HEAT_TIERS = [ { s: 600, b: 10 }, { s: 1200, b: 20 }, { s: 1800, b: 30 } ];
+const AFK_CAP = 12 * 3600;
+const PULL_COST = 100, PULL10_COST = 900, DIAL_COST = 150, QUICK_COST = 60;
+
+// ---------- portrait art (procedural SVG) ----------
+let svgN = 0;
+const HAIR = {
+  spiky:   'M31 52 L27 32 L35 35 L36 22 L45 30 L51 16 L57 29 L66 22 L66 34 L74 31 L69 52 Q66 40 50 37 Q36 39 31 52Z',
+  bob:     'M29 64 Q26 30 50 29 Q74 30 71 64 L66 64 Q66 44 56 39 Q46 46 34 46 L34 64Z',
+  long:    'M31 56 Q27 29 50 29 Q73 29 69 56 Q66 40 58 37 Q50 44 38 42 Q33 47 31 56Z',
+  side:    'M30 56 Q27 28 52 28 Q75 30 70 56 L67 45 Q56 44 43 35 Q38 47 30 56Z',
+  mohawk:  'M43 36 L44 13 L49 19 L52 10 L55 19 L58 15 L57 36 Q50 38 43 36Z',
+  undercut:'M33 46 Q31 29 50 28 Q70 29 70 44 L60 39 L63 60 L52 40 Q42 44 33 46Z',
+  buns:    'M31 52 Q28 31 50 30 Q72 31 69 52 Q64 40 50 40 Q38 40 31 52Z',
+};
+function portrait(art, el, foe) {
+  const id = 'p' + (svgN++);
+  const ec = ELEM[el].c;
+  const { hair, hc, skin, out, acc, eye } = art;
+  let back = '', extra = '', accF = '';
+  if (hair === 'long') back = `<path d="M29 46 Q25 98 36 106 L64 106 Q75 98 71 46Z" fill="${hc}"/>`;
+  if (hair === 'buns') back = `<circle cx="32" cy="30" r="8" fill="${hc}"/><circle cx="68" cy="30" r="8" fill="${hc}"/>`;
+  if (hair === 'mohawk') extra = `<path d="M33 46 Q35 34 44 34 L44 37 Q37 39 33 46Z" fill="${hc}" opacity=".45"/><path d="M67 46 Q65 34 56 34 L56 37 Q63 39 67 46Z" fill="${hc}" opacity=".45"/>`;
+  switch (acc) {
+    case 'headphones': accF = `<path d="M30 50 Q30 23 50 23 Q70 23 70 50" stroke="#1a1430" stroke-width="4" fill="none"/><rect x="25" y="44" width="9" height="15" rx="3" fill="${ec}"/><rect x="66" y="44" width="9" height="15" rx="3" fill="${ec}"/>`; break;
+    case 'halo': accF = `<ellipse cx="50" cy="19" rx="17" ry="4.5" fill="none" stroke="#ffe27a" stroke-width="2.4"/>`; break;
+    case 'earrings': accF = `<path d="M32 58 l-2.5 7 l5 0z" fill="${ec}"/><path d="M68 58 l-2.5 7 l5 0z" fill="${ec}"/>`; break;
+    case 'horns': accF = `<path d="M37 37 Q25 27 29 12 Q33 26 42 32Z" fill="#2a2140"/><path d="M63 37 Q75 27 71 12 Q67 26 58 32Z" fill="#2a2140"/>`; break;
+    case 'visor': accF = `<rect x="34" y="46" width="32" height="9" rx="4.5" fill="${ec}" opacity=".92"/><rect x="36.5" y="47.5" width="12" height="2" rx="1" fill="#fff" opacity=".75"/>`; break;
+    case 'mask': accF = `<path d="M35 57 Q50 54 65 57 L62 68 Q50 74 38 68Z" fill="#1b1530"/><path d="M38 61 L62 61" stroke="${ec}" stroke-width="1.5"/>`; break;
+    case 'scarf': accF = `<path d="M35 74 Q50 82 65 74 L67 85 Q50 93 33 85Z" fill="${ec}"/>`; break;
+  }
+  const bg2 = foe ? '#1a0610' : '#140f26';
+  return `<svg class="pt" viewBox="0 0 100 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
+<pattern id="${id}d" width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="2.5" cy="2.5" r="1.1" fill="${ec}" opacity=".45"/></pattern>
+<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${ec}" stop-opacity=".85"/><stop offset=".75" stop-color="${bg2}"/></linearGradient></defs>
+<rect width="100" height="120" fill="${bg2}"/><rect width="100" height="120" fill="url(#${id}g)"/>
+<path d="M0 82 L100 30 L100 62 L0 114Z" fill="url(#${id}d)"/>
+<path d="M64 0 L100 0 L100 16 L40 120 L18 120Z" fill="#fff" opacity=".07"/>
+${back}
+<path d="M10 120 Q15 86 50 82 Q85 86 90 120Z" fill="${out}"/>
+<path d="M10 120 Q15 86 50 82 L44 120Z" fill="#000" opacity=".18"/>
+<rect x="44" y="64" width="12" height="20" fill="${skin}"/><path d="M44 74 L56 74 L56 79 L44 82Z" fill="#000" opacity=".2"/>
+<path d="M39 84 L50 99 L61 84" fill="none" stroke="${ec}" stroke-width="3"/>
+<ellipse cx="50" cy="52" rx="17" ry="20" fill="${skin}"/>
+<path d="M33 52 Q35 70 50 72 Q42 66 38 52Z" fill="#000" opacity=".1"/>
+<path d="M38.5 51 Q43 47.5 47 51 Q43 54 38.5 51Z" fill="#fff"/><circle cx="43" cy="51" r="1.9" fill="${eye}"/><circle cx="43" cy="51" r=".8" fill="#111"/>
+<path d="M53 51 Q57 47.5 61.5 51 Q57 54 53 51Z" fill="#fff"/><circle cx="57" cy="51" r="1.9" fill="${eye}"/><circle cx="57" cy="51" r=".8" fill="#111"/>
+<path d="M38.5 51 Q43 47.5 47 51 M53 51 Q57 47.5 61.5 51" stroke="#1a1030" stroke-width="1.1" fill="none"/>
+<path d="M38 46 L46 45 M54 45 L62 46" stroke="${hc}" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M46.5 63 Q50 65.5 53.5 63" stroke="#6a2b3b" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+${extra}<path d="${HAIR[hair]}" fill="${hc}"/><path d="${HAIR[hair]}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width=".8"/>
+${accF}
+${foe ? `<path d="M30 46 L44 50 M70 46 L56 50" stroke="${ec}" stroke-width="2"/>` : ''}
+</svg>`;
+}
+function foeArt(seed) {
+  const hairs = Object.keys(HAIR), accs = ['mask', 'visor', 'horns', 'mask'];
+  const h = n => (seed * 9301 + 49297 + n * 233) % 233280 / 233280;
+  return { hair: hairs[Math.floor(h(1) * hairs.length)], hc: ['#2a2a3a', '#5a1030', '#1a3a4a', '#3a1a5a'][Math.floor(h(2) * 4)],
+    skin: ['#8f86a8', '#7a6d8f', '#a097b0'][Math.floor(h(3) * 3)], out: '#151020', acc: accs[Math.floor(h(4) * accs.length)], eye: '#ff2e88' };
+}
+
+// ---------- save state ----------
+const SAVE_KEY = 'neonfall_idle_v1';
+let S;
+function freshState() {
+  const s = {
+    v: 1, gold: 6000, data: 5000, prisms: 1600, tickets: 5, spins: 1,
+    chars: {}, squad: [], gear: {}, gearSeq: 1,
+    stage: 1, afkSince: Date.now(), quickDay: '', quickUsed: 0,
+    pity: 0, guaranteed: false, focus: 'kaida', hist: [], pulls: 0,
+    day: today(), playSec: 0, playClaimed: [],
+    login: { last: '', cycleDay: 0, claimed: [] },
+    dialDay: '', autoPush: false, speed: 1, seenIntro: false,
+  };
+  for (const id of ['tano', 'lumi', 'wick', 'ratchet']) { s.chars[id] = { lvl: 1, asc: 0, gear: {} }; s.squad.push(id); }
+  return s;
+}
+function load() {
+  try { const raw = localStorage.getItem(SAVE_KEY); if (raw) { const s = JSON.parse(raw); if (s && s.v === 1) return Object.assign(freshState(), s); } } catch (e) { /* storage unavailable */ }
+  return null;
+}
+function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+
+// ---------- gear ----------
+function rollRar(minRar = 0) {
+  const w = [55, 30, 12, 3].map((x, i) => ({ i, w: i < minRar ? 0 : x }));
+  return weighted(w).i;
+}
+function makeItem({ slot = 'any', rar, minRar = 0, tier }) {
+  tier = tier || Math.max(1, S.stage);
+  if (rar === undefined) rar = rollRar(minRar);
+  let kind = slot;
+  if (slot === 'any') kind = pick(['weapon', 'jacket', 'kicks', 'mod', 'rune', 'rune']);
+  if (slot === 'gear') kind = pick(['weapon', 'jacket', 'kicks', 'mod']);
+  const tf = 1 + (tier - 1) * 0.1;
+  const it = { id: 'g' + (S.gearSeq++), kind, rar, tier, enh: 0, subs: [], owner: null };
+  if (kind === 'weapon') it.main = { st: 'atk', v: 18 * tf * (1 + rar * .35) };
+  if (kind === 'jacket') it.main = { st: 'hp', v: 160 * tf * (1 + rar * .35) };
+  if (kind === 'kicks')  it.main = { st: 'spd', v: 3 + rar * 2 };
+  if (kind === 'mod') { const st = pick(['crit', 'cdmg', 'atkP']); it.main = { st, v: { crit: 4 + rar * 2, cdmg: 8 + rar * 4, atkP: 5 + rar * 3 }[st] }; }
+  if (kind === 'rune') { it.set = pick(Object.keys(SETS)); const st = pick(['atkP', 'hpP', 'defP']); it.main = { st, v: 4 + rar * 3 }; }
+  const subPool = ['atkP', 'hpP', 'def', 'spd', 'crit', 'cdmg'].filter(k => k !== it.main.st);
+  for (let i = 0; i < rar; i++) {
+    const st = subPool.splice(Math.floor(rnd() * subPool.length), 1)[0];
+    const v = { atkP: 2 + rar, hpP: 2 + rar, def: 6 * tf, spd: 1 + Math.ceil(rar / 2), crit: 2 + rar, cdmg: 3 + rar * 1.5 }[st];
+    it.subs.push({ st, v });
+  }
+  it.name = kind === 'rune' ? `${SETS[it.set].n} Rune` : GNAMES[kind][rar];
+  S.gear[it.id] = it;
+  return it;
+}
+const mainVal = it => it.main.v * (1 + 0.12 * it.enh);
+const enhCost = it => Math.round(120 * (it.enh + 1) * (1 + it.rar) * (1 + it.tier * 0.05));
+const salvageVal = it => Math.round(80 * (1 + it.rar * 2) * (1 + it.tier * 0.05) + it.enh * 60);
+const MAX_ENH = it => 5 + it.rar * 5 > 15 ? 15 : 5 + it.rar * 5;
+const SCORE_W = { hp: 1 / 8, atk: 2.2, def: 1.5, spd: 3, crit: 6, cdmg: 2, atkP: 12, hpP: 10, defP: 6, heal: 3 };
+function itemScore(it) { let s = mainVal(it) * SCORE_W[it.main.st]; for (const x of it.subs) s += x.v * SCORE_W[x.st]; return s; }
+function slotFits(slot, it) { const kind = SLOTS.find(s => s.k === slot).kind; return it.kind === kind; }
+
+// ---------- character stats ----------
+const lvlCap = c => 30 + 10 * c.asc;
+const lvlCost = l => ({ gold: Math.round(40 * Math.pow(l, 1.55)), data: Math.round(30 * Math.pow(l, 1.5)) });
+function baseStats(role, rar, lvl, asc) {
+  const r = ROLE[role], g = (1 + 0.09 * (lvl - 1)) * RAR_M[rar] * (1 + 0.1 * asc);
+  return { hp: r.hp * g, atk: r.atk * g, def: r.def * g, spd: r.spd + asc * 2 + (rar - 3) * 3, crit: 10, cdmg: 50, heal: 0 };
+}
+function stats(cid) {
+  const c = S.chars[cid], d = CH[cid];
+  const b = baseStats(d.role, d.rar, c.lvl, c.asc);
+  const a = { hp: 0, atk: 0, def: 0, spd: 0, crit: 0, cdmg: 0, atkP: 0, hpP: 0, defP: 0, heal: 0 };
+  const runeSets = [];
+  for (const sl of SLOTS) {
+    const it = S.gear[c.gear[sl.k]]; if (!it) continue;
+    a[it.main.st] += mainVal(it);
+    for (const x of it.subs) a[x.st] += x.v;
+    if (it.kind === 'rune') runeSets.push(it.set);
+  }
+  if (runeSets.length === 2 && runeSets[0] === runeSets[1]) SETS[runeSets[0]].ap(a);
+  return {
+    hp: (b.hp + a.hp) * (1 + a.hpP / 100), atk: (b.atk + a.atk) * (1 + a.atkP / 100), def: (b.def + a.def) * (1 + a.defP / 100),
+    spd: b.spd + a.spd, crit: Math.min(100, b.crit + a.crit), cdmg: b.cdmg + a.cdmg, heal: a.heal,
+    set: runeSets.length === 2 && runeSets[0] === runeSets[1] ? runeSets[0] : null,
+  };
+}
+const powerOf = s => Math.round(s.hp / 8 + s.atk * 2.2 + s.def * 1.5 + s.spd * 3 + s.crit * 6 + s.cdmg * 2);
+const charPower = cid => powerOf(stats(cid));
+const squadPower = () => S.squad.reduce((a, id) => a + charPower(id), 0);
+
+// ---------- stages ----------
+const stageName = n => { const d = Math.ceil(n / 10); return { d, sub: (n - 1) % 10 + 1, name: DISTRICTS[(d - 1) % DISTRICTS.length] }; };
+function stageFoes(n) {
+  const boss = n % 10 === 0;
+  const count = Math.min(5, 2 + Math.floor((n - 1) / 3));
+  const lvl = 1 + Math.floor(n * 1.2);
+  const diff = 0.75 + n * 0.006;
+  const roles = ['striker', 'bulwark', 'hexer', 'striker', 'mender'];
+  const els = Object.keys(ELEM);
+  const foes = [];
+  for (let i = 0; i < count; i++) {
+    const seed = n * 7 + i * 13;
+    const role = roles[(i + n) % roles.length];
+    const rar = boss && i === 0 ? 5 : n > 25 ? 4 : 3;
+    const st = baseStats(role, rar, lvl, 0);
+    const m = boss && i === 0 ? 2.4 : 1;
+    foes.push({ name: boss && i === 0 ? 'District Warden' : FOES[seed % FOES.length], role, el: els[(seed + i) % 4], art: foeArt(seed),
+      hp: st.hp * diff * m, atk: st.atk * diff * (boss && i === 0 ? 1.25 : 1), def: st.def * diff, spd: st.spd, crit: 8, cdmg: 50, heal: 0 });
+  }
+  return foes;
+}
+const foePower = n => Math.round(stageFoes(n).reduce((a, f) => a + powerOf(f), 0));
+const afkRates = () => { const c = S.stage - 1; return { gold: (20 + 8 * c) / 60, data: (15 + 6 * c) / 60, prisms: (10 + c * 0.5) / 3600 }; };
+
+// ---------- session heat & activity ----------
+let lastInput = Date.now(), heatSec = 0;
+['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(ev => addEventListener(ev, () => { lastInput = Date.now(); }, { passive: true }));
+const isActive = () => document.visibilityState === 'visible' && Date.now() - lastInput < 180000;
+const heatBonus = () => { let b = 0; for (const t of HEAT_TIERS) if (heatSec >= t.s) b = t.b; return b; };
+const heatMult = () => 1 + heatBonus() / 100;
+
+// ---------- rewards ----------
+function grant(r, mult = 1) {
+  const parts = [];
+  const add = (k, label) => { if (r[k]) { const v = Math.round(r[k] * (k === 'gold' || k === 'data' ? mult : 1)); S[k] += v; parts.push(`${fmt(v)} ${label}`); } };
+  add('gold', 'gold'); add('data', 'data'); add('prisms', 'prisms'); add('tickets', r.tickets === 1 ? 'ticket' : 'tickets'); add('spins', r.spins === 1 ? 'dial spin' : 'dial spins');
+  const items = (r.items || []).map(makeItem);
+  if (items.length > 2) { const best = items.reduce((a, b) => b.rar > a.rar ? b : a); parts.push(`${items.length} gear pieces (best: ${GRAR[best.rar].n} ${best.name})`); }
+  else items.forEach(it => parts.push(`${GRAR[it.rar].n} ${it.name}`));
+  return parts.join(', ');
+}
+function describe(r) {
+  const p = [];
+  if (r.gold) p.push(fmt(r.gold) + ' gold'); if (r.data) p.push(fmt(r.data) + ' data'); if (r.prisms) p.push(r.prisms + ' prisms');
+  if (r.tickets) p.push(r.tickets + (r.tickets > 1 ? ' tickets' : ' ticket')); if (r.spins) p.push(r.spins + (r.spins > 1 ? ' dial spins' : ' dial spin'));
+  for (const s of r.items || []) {
+    const k = s.slot === 'gear' ? 'gear piece' : s.slot === 'rune' ? 'rune' : s.slot;
+    p.push(s.rar !== undefined ? `${GRAR[s.rar].n} ${k}` : `${GRAR[s.minRar].n}+ ${k}`);
+  }
+  return p.join(' + ');
+}
+
+// ---------- daily rollover ----------
+function dailyCheck() {
+  const t = today();
+  if (S.day !== t) { S.day = t; S.playSec = 0; S.playClaimed = []; }
+  const L = S.login;
+  if (L.last !== t) {
+    if (L.last === yesterday() && L.cycleDay > 0) { L.cycleDay = L.cycleDay % 7 + 1; if (L.cycleDay === 1) L.claimed = []; }
+    else { L.cycleDay = 1; L.claimed = []; }
+    L.last = t;
+  }
+}
+
+// ---------- UI shell ----------
+const TABS = [
+  { k: 'campaign', n: 'Campaign' }, { k: 'agents', n: 'Agents' }, { k: 'armory', n: 'Armory' },
+  { k: 'summon', n: 'Summon' }, { k: 'dial', n: 'Lucky Dial' }, { k: 'grid', n: 'Signal Grid' },
+];
+let tab = 'campaign';
+let armFilter = 'all';
+let detailId = null, pickerSlot = null;
+
+function toast(msg, cls = '') {
+  const t = document.createElement('div'); t.className = 'toast ' + cls; t.textContent = msg;
+  $('#toasts').appendChild(t); setTimeout(() => t.remove(), 3800);
+  while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
+}
+function renderHUD() {
+  const hb = heatBonus();
+  $('#res').innerHTML = `
+    <span class="chip" title="Gold: levels agents and enhances gear"><i class="i-gold"></i><span>${fmt(S.gold)}</span></span>
+    <span class="chip" title="Data: levels agents"><i class="i-data"></i><span>${fmt(S.data)}</span></span>
+    <span class="chip" title="Prisms: premium currency for summons"><i class="i-prism"></i><span>${fmt(S.prisms)}</span></span>
+    <span class="chip" title="Summon tickets: one free pull each"><i class="i-ticket"></i><span>${S.tickets}</span></span>
+    <span class="chip" title="Lucky Dial spins"><i class="i-spin"></i><span>${S.spins}</span></span>
+    <span class="chip heat" title="Session heat: bonus to gold and data while you keep playing"><span class="lbl">Heat</span><span>+${hb}%</span></span>`;
+}
+function badges() {
+  const pending = Math.min(AFK_CAP, (Date.now() - S.afkSince) / 1000);
+  return {
+    campaign: pending >= 3600,
+    summon: S.tickets >= 1 || S.prisms >= PULL_COST,
+    dial: S.dialDay !== today() || S.spins > 0,
+    grid: readyPlay().length > 0 || readyLogin().length > 0,
+  };
+}
+function renderNav() {
+  const b = badges();
+  $('#tabs').innerHTML = TABS.map(t => `<button class="tab" role="tab" aria-selected="${t.k === tab}" data-tab="${t.k}"><span>${t.n}</span>${b[t.k] ? '<i class="dot" aria-label="has rewards"></i>' : ''}</button>`).join('');
+}
+function renderTab() {
+  const m = $('#main');
+  if (tab === 'campaign') m.innerHTML = viewCampaign();
+  if (tab === 'agents') m.innerHTML = viewAgents();
+  if (tab === 'armory') m.innerHTML = viewArmory();
+  if (tab === 'summon') m.innerHTML = viewSummon();
+  if (tab === 'dial') m.innerHTML = viewDial();
+  if (tab === 'grid') m.innerHTML = viewGrid();
+  if (tab === 'campaign') { renderArena(); updateAFK(); }
+}
+function rerender() { renderHUD(); renderNav(); renderTab(); if (detailId) renderDetail(); save(); }
+function softRefresh() { renderHUD(); renderNav(); save(); }
+
+// ---------- CAMPAIGN ----------
+function squadStrip() {
+  const cells = [];
+  for (let i = 0; i < 5; i++) {
+    const id = S.squad[i];
+    if (id) { const d = CH[id]; cells.push(`<button class="slot5 r${d.rar}" data-open="${id}" title="${esc(d.name)}" style="box-shadow:inset 0 0 0 2px var(--rc)">${portrait(d.art, d.el)}<span class="lv">Lv ${S.chars[id].lvl}</span></button>`); }
+    else cells.push(`<button class="slot5 empty" data-tab="agents" title="Add an agent">+</button>`);
+  }
+  return `<div class="squad">${cells.join('')}</div>`;
+}
+function viewCampaign() {
+  const st = stageName(S.stage), fp = foePower(S.stage), sp = squadPower();
+  const ratio = sp / fp;
+  const verdict = ratio >= 1.15 ? ['Favored', 'var(--good)'] : ratio >= 0.9 ? ['Even fight', 'var(--sun)'] : ['Risky', 'var(--bad)'];
+  const r = afkRates(), qFree = S.quickDay !== today();
+  return `<div class="grid2">
+  <div class="stack">
+    <section class="panel">
+      <div class="spread">
+        <div><p class="eyebrow">District ${st.d} · ${esc(st.name)}</p><h2>Stage ${st.d}-${st.sub}${S.stage % 10 === 0 ? ' · Boss' : ''}</h2></div>
+        <div class="small" style="text-align:right">Squad <span class="num">${fmt(sp)}</span> vs Foes <span class="num">${fmt(fp)}</span><br><b style="color:${verdict[1]}">${verdict[0]}</b></div>
+      </div>
+      <div class="arena" id="arena"></div>
+      <div class="blog" id="blog">Press Battle. Fights play out on their own.</div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn big" data-act="battle" id="battleBtn"><span>Battle</span></button>
+        <button class="btn alt toggle" data-act="autopush" aria-pressed="${S.autoPush}"><span>Auto-push ${S.autoPush ? 'on' : 'off'}</span></button>
+        <button class="btn alt" data-act="speed"><span>Speed ${S.speed}×</span></button>
+      </div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel">
+      <p class="eyebrow">Idle rewards</p><h3>AFK Stash</h3>
+      <p class="small muted" style="margin:0">Your squad keeps patrolling while you're away. Stash fills for up to 12 hours.</p>
+      <div class="meter"><i id="afkMeter" style="width:0"></i></div>
+      <div class="small"><span class="num" id="afkTime">0s</span> <span class="muted">of 12h stored</span></div>
+      <div class="stash">
+        <div><span class="small muted">Gold</span><span class="num" id="afkGold">0</span></div>
+        <div><span class="small muted">Data</span><span class="num" id="afkData">0</span></div>
+        <div><span class="small muted">Prisms</span><span class="num" id="afkPrisms">0</span></div>
+        <div><span class="small muted">Gear drops</span><span class="num" id="afkGear">0</span></div>
+      </div>
+      <div class="row">
+        <button class="btn gold" data-act="collect"><span>Collect</span></button>
+        <button class="btn alt" data-act="quick"><span>Quick Loot 2h<span class="cost">${qFree ? 'Free today' : QUICK_COST + ' prisms'}</span></span></button>
+      </div>
+      <p class="small muted" style="margin:10px 0 0">Rates from stage ${S.stage - 1} cleared: <span class="num">${fmt(r.gold * 3600)}</span> gold/h, <span class="num">${fmt(r.data * 3600)}</span> data/h, <span class="num">${(r.prisms * 3600).toFixed(1)}</span> prisms/h, 1 gear per 30 min. Clear more stages to raise them.</p>
+    </section>
+    <section class="panel">
+      <div class="spread"><h3 style="margin:0">Squad</h3><button class="btn sm alt" data-act="autoteam"><span>Auto-team</span></button></div>
+      <div style="margin-top:10px">${squadStrip()}</div>
+    </section>
+    <section class="panel">
+      <p class="eyebrow">Keep playing</p><h3>Session Heat <span class="num heat" id="heatPct">+${heatBonus()}%</span></h3>
+      <div class="meter heatbar"><i id="heatMeter" style="width:${Math.min(100, heatSec / 18)}%"></i></div>
+      <p class="small muted" style="margin:0">Stay active and heat climbs: +10% at 10 min, +20% at 20 min, +30% at 30 min. It boosts gold and data from battles and the AFK stash. Three minutes without input resets it.</p>
+    </section>
+  </div></div>`;
+}
+function afkPending() {
+  const sec = Math.min(AFK_CAP, (Date.now() - S.afkSince) / 1000), r = afkRates();
+  return { sec, gold: r.gold * sec, data: r.data * sec, prisms: Math.floor(r.prisms * sec), gear: Math.min(24, Math.floor(sec / 1800)) };
+}
+function updateAFK() {
+  if (tab !== 'campaign' || !$('#afkTime')) return;
+  const p = afkPending();
+  $('#afkTime').textContent = dur(p.sec);
+  $('#afkMeter').style.width = (p.sec / AFK_CAP * 100) + '%';
+  $('#afkGold').textContent = fmt(p.gold * heatMult());
+  $('#afkData').textContent = fmt(p.data * heatMult());
+  $('#afkPrisms').textContent = p.prisms;
+  $('#afkGear').textContent = p.gear;
+  $('#heatPct').textContent = '+' + heatBonus() + '%';
+  $('#heatMeter').style.width = Math.min(100, heatSec / 18) + '%';
+}
+function collectAFK(sec, label) {
+  const r = afkRates();
+  const reward = { gold: r.gold * sec, data: r.data * sec, prisms: Math.floor(r.prisms * sec), items: [] };
+  for (let i = 0; i < Math.min(24, Math.floor(sec / 1800)); i++) reward.items.push({ slot: 'any' });
+  if (reward.gold < 1) { toast('Nothing stored yet. Check back in a minute.'); return; }
+  const got = grant(reward, heatMult());
+  toast(`${label}: ${got}`, 'good');
+}
+
+// ---------- battle engine ----------
+let B = null;
+function mkUnit(side, idx, src, extra) {
+  return Object.assign({ uid: side + idx, side, idx, gauge: rnd() * 300, energy: side === 'a' ? 20 : 0, shield: 0, taunt: 0 }, src, { maxHp: src.hp, hp: src.hp }, extra);
+}
+function startBattle() {
+  if (B && B.running) return;
+  const team = S.squad.filter(id => S.chars[id]);
+  if (!team.length) { toast('Your squad is empty. Add agents on the Agents tab.'); return; }
+  const units = [];
+  team.forEach((id, i) => { const d = CH[id], s = stats(id); units.push(mkUnit('a', i, s, { name: d.name, role: d.role, el: d.el, art: d.art, cid: id })); });
+  stageFoes(S.stage).forEach((f, i) => units.push(mkUnit('f', i, f, { foe: true })));
+  B = { stage: S.stage, units, running: true, actions: 0, result: null };
+  renderArena(); setLog('Fight!');
+  B.timer = setTimeout(step, 450 / S.speed);
+}
+function step() {
+  if (!B || !B.running) return;
+  const alive = B.units.filter(u => u.hp > 0);
+  let t = Infinity; for (const u of alive) t = Math.min(t, (1000 - u.gauge) / u.spd); t = Math.max(0, t);
+  for (const u of alive) u.gauge += u.spd * t;
+  const actor = alive.reduce((a, b) => b.gauge > a.gauge ? b : a);
+  actor.gauge -= 1000;
+  act(actor); B.actions++;
+  const aAlive = B.units.some(u => u.side === 'a' && u.hp > 0), fAlive = B.units.some(u => u.side === 'f' && u.hp > 0);
+  if (!fAlive) return endBattle(true);
+  if (!aAlive || B.actions > 320) return endBattle(false);
+  B.timer = setTimeout(step, 620 / S.speed);
+}
+function targetFoe(u) {
+  const foes = B.units.filter(x => x.side !== u.side && x.hp > 0);
+  const t = foes.filter(f => f.taunt > 0); if (t.length) return t[0];
+  return weighted(foes.map(f => ({ f, w: 5 - Math.min(4, f.idx) * 0.8 }))).f;
+}
+function act(u) {
+  const foes = B.units.filter(x => x.side !== u.side && x.hp > 0), allies = B.units.filter(x => x.side === u.side && x.hp > 0);
+  if (u.taunt > 0) u.taunt--;
+  const ult = u.energy >= 100;
+  u.energy = ult ? 0 : Math.min(100, u.energy + 34);
+  pulse(u, 'act', 380);
+  const ultName = u.cid ? CH[u.cid].ult : 'Rift Burst';
+  if (u.role === 'striker') {
+    const t = ult ? foes.reduce((a, b) => b.hp < a.hp ? b : a) : targetFoe(u);
+    hit(u, t, ult ? 2.7 : 1.05); setLog(ult ? `${u.name} unleashes ${ultName}!` : `${u.name} strikes ${t.name}.`);
+  } else if (u.role === 'bulwark') {
+    const t = targetFoe(u); hit(u, t, 0.85);
+    if (ult) { u.taunt = 2; allies.forEach(a => shield(a, u.maxHp * 0.14)); setLog(`${u.name} uses ${ultName} and draws every attack.`); }
+    else { shield(u, u.maxHp * 0.06); setLog(`${u.name} braces behind a shield.`); }
+  } else if (u.role === 'mender') {
+    if (ult) { allies.forEach(a => heal(u, a, 1.6)); setLog(`${u.name} casts ${ultName} on the whole squad.`); }
+    else {
+      const low = allies.reduce((a, b) => b.hp / b.maxHp < a.hp / a.maxHp ? b : a);
+      if (low.hp / low.maxHp < 0.85) { heal(u, low, 1.9); setLog(`${u.name} patches up ${low.name}.`); }
+      else { const t = targetFoe(u); hit(u, t, 0.9); setLog(`${u.name} jabs ${t.name}.`); }
+    }
+  } else {
+    if (ult) { foes.forEach(f => { hit(u, f, 1.15); f.gauge = Math.max(0, f.gauge - 200); }); setLog(`${u.name} unleashes ${ultName} on every foe!`); }
+    else { const t = targetFoe(u); hit(u, t, 1.0); setLog(`${u.name} hexes ${t.name}.`); }
+  }
+  B.units.forEach(updateUnit);
+}
+function hit(u, t, mult) {
+  let dmg = u.atk * mult * (300 / (300 + t.def));
+  let cls = '';
+  if (ELEM[u.el].beats === t.el) { dmg *= 1.3; cls = 'adv'; }
+  else if (ELEM[t.el].beats === u.el) dmg *= 0.85;
+  const crit = rnd() < u.crit / 100; if (crit) { dmg *= 1 + u.cdmg / 100; cls = 'crit'; }
+  dmg *= 0.92 + rnd() * 0.16; dmg = Math.round(dmg);
+  const absorbed = Math.min(t.shield, dmg); t.shield -= absorbed;
+  t.hp = Math.max(0, t.hp - (dmg - absorbed));
+  t.energy = Math.min(100, t.energy + 8);
+  floatText(t, (crit ? 'CRIT ' : '') + fmt(dmg), cls, u.el); pulse(t, 'hit', 260);
+}
+function heal(h, a, mult) { const amt = Math.round(h.atk * mult * (1 + h.heal / 100)); a.hp = Math.min(a.maxHp, a.hp + amt); floatText(a, '+' + fmt(amt), 'heal'); }
+function shield(a, amt) { a.shield = Math.min(a.maxHp * 0.5, a.shield + amt); floatText(a, 'SHIELD', 'shd'); }
+function endBattle(win) {
+  B.running = false; B.result = win;
+  const n = B.stage;
+  if (win) {
+    const boss = n % 10 === 0;
+    const reward = { gold: 150 + 40 * n, data: 120 + 35 * n, prisms: boss ? 150 : 30, items: [] };
+    if (rnd() < 0.65 || boss) reward.items.push({ slot: 'any', tier: n, minRar: boss ? 2 : 0 });
+    B.rewardText = grant(reward, heatMult());
+    if (S.stage === n) S.stage++;
+    setLog(`Stage cleared. ${B.rewardText}`);
+    if (S.autoPush) B.timer = setTimeout(() => { if (tab === 'campaign' && S.autoPush) { B = null; renderTab(); startBattle(); } }, 1900 / S.speed);
+  } else {
+    if (S.autoPush) { S.autoPush = false; }
+    setLog('Squad defeated. Level up, equip gear, or rework the team.');
+  }
+  save(); renderHUD(); renderNav();
+  showCallout();
+}
+function showCallout() {
+  const ar = $('#arena'); if (!ar || !B || B.running || B.result === null) return;
+  const c = document.createElement('div');
+  c.className = 'callout ' + (B.result ? 'win' : 'lose');
+  c.innerHTML = B.result
+    ? `<div><h3>Cleared</h3><p class="small">${esc(B.rewardText || '')}</p>${S.autoPush ? '<p class="small muted">Auto-push: next stage starting…</p>' : '<button class="btn" data-act="next"><span>Next stage</span></button>'}</div>`
+    : `<div><h3>Defeated</h3><p class="small muted">Try: level agents, auto-equip gear, or swap in a type advantage (Volt → Tide → Ember → Bloom → Volt).</p><button class="btn alt" data-act="next"><span>Back</span></button></div>`;
+  ar.appendChild(c);
+}
+function setLog(t) { if (B) B.log = t; const el = $('#blog'); if (el) el.textContent = t; }
+function unitHTML(u) {
+  return `<div class="unit el-${u.el}" id="u-${u.uid}"><div class="uport">${portrait(u.art, u.el, u.foe)}</div>
+  <div class="bar hp"><i style="width:100%"></i><i class="sh" style="width:0"></i></div><div class="bar en"><i style="width:0"></i></div><span class="uname">${esc(u.name)}</span></div>`;
+}
+function renderArena() {
+  const ar = $('#arena'); if (!ar) return;
+  if (!B) {
+    const foes = stageFoes(S.stage).map((f, i) => mkUnit('f', i, f, { foe: true }));
+    const team = S.squad.filter(id => S.chars[id]).map((id, i) => { const d = CH[id]; return mkUnit('a', i, stats(id), { name: d.name, role: d.role, el: d.el, art: d.art }); });
+    ar.innerHTML = `<div class="side foe">${foes.map(unitHTML).join('')}</div><div class="vs">VS</div><div class="side ally">${team.map(unitHTML).join('')}</div>`;
+    return;
+  }
+  ar.innerHTML = `<div class="side foe">${B.units.filter(u => u.side === 'f').map(unitHTML).join('')}</div><div class="vs">VS</div><div class="side ally">${B.units.filter(u => u.side === 'a').map(unitHTML).join('')}</div>`;
+  B.units.forEach(updateUnit);
+  if (B.log) setLog(B.log);
+  showCallout();
+}
+function updateUnit(u) {
+  const el = document.getElementById('u-' + u.uid); if (!el) return;
+  const bars = el.querySelectorAll('.bar i');
+  bars[0].style.width = (u.hp / u.maxHp * 100) + '%';
+  bars[1].style.width = Math.min(100, u.shield / u.maxHp * 100) + '%';
+  bars[2].style.width = u.energy + '%';
+  el.querySelector('.bar.en').classList.toggle('full', u.energy >= 100);
+  el.classList.toggle('dead', u.hp <= 0);
+  el.classList.toggle('taunt', u.taunt > 0);
+}
+function pulse(u, cls, ms) { const el = document.getElementById('u-' + u.uid); if (!el) return; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms / S.speed); }
+function floatText(u, txt, cls, el) {
+  const t = document.getElementById('u-' + u.uid); if (!t) return;
+  const f = document.createElement('span'); f.className = 'float ' + cls; f.textContent = txt;
+  if (el) f.style.setProperty('--el', ELEM[el].c);
+  f.style.left = (35 + rnd() * 30) + '%';
+  t.appendChild(f); setTimeout(() => f.remove(), 900);
+}
+
+// ---------- AGENTS ----------
+function viewAgents() {
+  const owned = CHARS.filter(c => S.chars[c.id]).sort((a, b) => charPower(b.id) - charPower(a.id));
+  const locked = CHARS.filter(c => !S.chars[c.id]).sort((a, b) => b.rar - a.rar);
+  const card = c => {
+    const o = S.chars[c.id];
+    return `<button class="card r${c.rar} ${o ? '' : 'locked'}" data-open="${c.id}" aria-label="${esc(c.name)}">
+      <div class="art">${portrait(c.art, c.el)}${o ? '' : '<span class="lockmsg">Not recruited</span>'}</div>
+      ${o && S.squad.includes(c.id) ? '<span class="insq">SQUAD</span>' : ''}
+      <div class="meta"><div class="nm">${esc(c.name)}</div>
+      <div class="sub"><span class="stars">${'★'.repeat(c.rar)}</span><span>${o ? 'Lv ' + o.lvl : ''}</span></div>
+      <div class="sub"><span class="el-${c.el}" style="color:var(--el)">${ELEM[c.el].n} ${ROLE[c.role].n}</span><span class="num">${o ? fmt(charPower(c.id)) : ''}</span></div></div></button>`;
+  };
+  return `<div class="stack">
+    <section class="panel"><div class="spread"><div><p class="eyebrow">Squad · ${S.squad.length}/5 · Power ${fmt(squadPower())}</p><h2>Agents</h2></div>
+      <div class="row"><button class="btn sm alt" data-act="autoteam"><span>Auto-team</span></button><button class="btn sm alt" data-act="autoequipall"><span>Auto-equip squad</span></button></div></div>
+      ${squadStrip()}
+      <p class="small muted" style="margin:10px 0 0">Tap an agent to level up, manage gear and runes, or move them in and out of the squad. Duplicates from Summon add an ascension star (up to 5), each raising stats 10% and the level cap by 10.</p></section>
+    <section><div class="cards">${owned.map(card).join('')}${locked.map(card).join('')}</div></section></div>`;
+}
+function openDetail(id) { detailId = id; pickerSlot = null; renderDetail(); }
+function closeModal() { detailId = null; pickerSlot = null; $('#modalRoot').innerHTML = ''; }
+function renderDetail() {
+  const d = CH[detailId], c = S.chars[detailId];
+  let body;
+  if (!c) {
+    body = `<div class="detail"><div class="bigart r${d.rar}">${portrait(d.art, d.el)}</div><div class="stack">
+      <div><p class="eyebrow">${ELEM[d.el].n} · ${ROLE[d.role].n}</p><h2>${esc(d.name)}</h2><div class="stars">${'★'.repeat(d.rar)}</div><p class="muted">${esc(d.title)}. ${esc(d.echo)}</p></div>
+      <p>Not recruited yet. Find ${esc(d.name)} on the Summon tab${d.rar === 5 ? ' (set them as your focus to get the 50% rate-up)' : ''}.</p>
+      <div class="skill"><b>Basic</b> ${ROLE[d.role].basic}</div><div class="skill"><b>${esc(d.ult)}</b> ${ROLE[d.role].ult}</div>
+      <div><button class="btn" data-tab="summon" data-close="1"><span>Go to Summon</span></button></div></div></div>`;
+  } else {
+    const s = stats(detailId), cap = lvlCap(c), cost = lvlCost(c.lvl), inSq = S.squad.includes(detailId);
+    const canLvl = c.lvl < cap && S.gold >= cost.gold && S.data >= cost.data;
+    const pips = Array.from({ length: 5 }, (_, i) => `<i class="${i < c.asc ? 'on' : ''}"></i>`).join('');
+    const slots = SLOTS.map(sl => {
+      const it = S.gear[c.gear[sl.k]];
+      if (!it) return `<button class="gslot" data-slot="${sl.k}"><span class="k">${sl.n}</span><span class="gn muted">Empty</span><span class="gs">Tap to equip</span></button>`;
+      return `<button class="gslot filled" data-slot="${sl.k}" style="--gc:${GRAR[it.rar].c}"><span class="k">${sl.n}</span><span class="gn">${esc(it.name)} +${it.enh}</span><span class="gs">${showStat(it.main.st, mainVal(it))}${it.set ? ' · ' + SETS[it.set].n : ''}</span></button>`;
+    }).join('');
+    body = `<div class="detail"><div class="stack"><div class="bigart r${d.rar}">${portrait(d.art, d.el)}</div>
+        <div class="row"><button class="btn ${inSq ? 'alt' : ''}" data-act="togglesquad"><span>${inSq ? 'Remove from squad' : 'Add to squad'}</span></button></div></div>
+      <div class="stack">
+        <div><p class="eyebrow">${ELEM[d.el].n} · ${ROLE[d.role].n} · Power ${fmt(powerOf(s))}</p><h2>${esc(d.name)}</h2>
+          <div class="row"><span class="stars">${'★'.repeat(d.rar)}</span><span class="pips" title="Ascension ${c.asc}/5">${pips}</span><span class="small muted">Ascension ${c.asc}/5</span></div>
+          <p class="muted small" style="margin:6px 0 0">${esc(d.title)}. ${esc(d.echo)}</p></div>
+        <div class="spread"><div><span class="num" style="font-size:22px">Lv ${c.lvl}</span><span class="muted"> / ${cap}</span></div>
+          <div class="row">
+            <button class="btn sm" data-act="lvl1" ${canLvl ? '' : 'disabled'}><span>Level up<span class="cost">${c.lvl >= cap ? 'Cap reached' : fmt(cost.gold) + 'g · ' + fmt(cost.data) + 'd'}</span></span></button>
+            <button class="btn sm alt" data-act="lvlmax" ${canLvl ? '' : 'disabled'}><span>Max affordable</span></button></div></div>
+        ${c.lvl >= cap && c.asc < 5 ? '<p class="small muted" style="margin:0">Level cap reached. Pull a duplicate to ascend and raise it by 10.</p>' : ''}
+        <div class="statgrid">
+          <div><span>HP</span><b class="num">${fmt(s.hp)}</b></div><div><span>ATK</span><b class="num">${fmt(s.atk)}</b></div><div><span>DEF</span><b class="num">${fmt(s.def)}</b></div>
+          <div><span>SPD</span><b class="num">${Math.round(s.spd)}</b></div><div><span>CRIT</span><b class="num">${s.crit.toFixed(1)}%</b></div><div><span>CRIT DMG</span><b class="num">${s.cdmg.toFixed(0)}%</b></div></div>
+        <div class="skill"><b>Basic</b> ${ROLE[d.role].basic}</div><div class="skill"><b>${esc(d.ult)}</b> ${ROLE[d.role].ult} <span class="muted">(fires when energy is full)</span></div>
+        <div><div class="spread" style="margin-bottom:8px"><h3 style="margin:0">Gear & Runes</h3>
+          <div class="row"><button class="btn sm" data-act="autoequip"><span>Auto-equip</span></button><button class="btn sm alt" data-act="unequipall"><span>Unequip all</span></button></div></div>
+          <div class="gslots">${slots}</div>
+          <p class="small muted" style="margin:8px 0 0">Rune set bonus (two matching runes): ${s.set ? `<b style="color:var(--sun)">${SETS[s.set].n} active, ${SETS[s.set].d}</b>` : 'none active'}. Sets: ${Object.values(SETS).map(x => x.n + ' ' + x.d).join(' · ')}.</p></div>
+        ${pickerSlot ? pickerHTML(pickerSlot) : ''}
+      </div></div>`;
+  }
+  $('#modalRoot').innerHTML = `<div class="modal" data-backdrop="1"><div class="panel" role="dialog" aria-modal="true" aria-label="${esc(d.name)}"><button class="x" data-close="1" aria-label="Close">×</button>${body}</div></div>`;
+  if (pickerSlot) { const p = $('#picker'); if (p) p.scrollIntoView({ block: 'nearest' }); }
+}
+function pickerHTML(slot) {
+  const c = S.chars[detailId], cur = S.gear[c.gear[slot]];
+  const list = Object.values(S.gear).filter(it => slotFits(slot, it) && it.id !== c.gear[slot]).sort((a, b) => itemScore(b) - itemScore(a)).slice(0, 30);
+  const sl = SLOTS.find(s => s.k === slot);
+  return `<div id="picker" class="panel" style="background:var(--panel2)"><div class="spread"><h3 style="margin:0">Choose ${sl.n}</h3>
+    <div class="row">${cur ? '<button class="btn sm alt" data-act="unequip"><span>Unequip</span></button>' : ''}<button class="btn sm alt" data-act="closepicker"><span>Done</span></button></div></div>
+    ${list.length ? `<div class="glist" style="margin-top:10px">${list.map(it => gearCard(it, `<button class="btn sm" data-equip="${it.id}"><span>${it.owner ? 'Swap in' : 'Equip'}</span></button>`)).join('')}</div>` : '<p class="muted small">No spare pieces for this slot. Clear stages, collect the AFK stash or spin the Lucky Dial to find more.</p>'}</div>`;
+}
+function gearCard(it, actions) {
+  return `<div class="gitem" style="--gc:${GRAR[it.rar].c}"><span class="gn">${esc(it.name)} +${it.enh}</span>
+    <span class="ln">${GRAR[it.rar].n} · ${it.kind === 'rune' ? 'Rune · ' + SETS[it.set].n + ' set' : SLOTS.find(s => s.kind === it.kind).n} · Tier ${it.tier}</span>
+    <span class="ln"><b>${showStat(it.main.st, mainVal(it))}</b>${it.subs.map(x => ' · ' + showStat(x.st, x.v)).join('')}</span>
+    ${it.owner ? `<span class="ln">On ${esc(CH[it.owner].name)}</span>` : ''}<div class="row" style="margin-top:4px">${actions}</div></div>`;
+}
+function equip(cid, slot, gid) {
+  const it = S.gear[gid], c = S.chars[cid];
+  if (it.owner) { const o = S.chars[it.owner]; for (const k in o.gear) if (o.gear[k] === gid) delete o.gear[k]; }
+  const old = S.gear[c.gear[slot]]; if (old) old.owner = null;
+  c.gear[slot] = gid; it.owner = cid;
+}
+function unequip(cid, slot) { const c = S.chars[cid], it = S.gear[c.gear[slot]]; if (it) it.owner = null; delete c.gear[slot]; }
+function autoEquip(cid) {
+  const c = S.chars[cid];
+  const free = it => !it.owner || it.owner === cid;
+  for (const sl of SLOTS.filter(s => s.kind !== 'rune')) {
+    const best = Object.values(S.gear).filter(it => it.kind === sl.kind && free(it)).sort((a, b) => itemScore(b) - itemScore(a))[0];
+    if (best && best.id !== c.gear[sl.k]) equip(cid, sl.k, best.id);
+  }
+  // runes: best pair, preferring a matching set
+  const runes = Object.values(S.gear).filter(it => it.kind === 'rune' && free(it)).sort((a, b) => itemScore(b) - itemScore(a));
+  if (runes.length) {
+    let pair = [runes[0], runes[1]].filter(Boolean), bestVal = pair.reduce((a, r) => a + itemScore(r), 0);
+    for (let i = 0; i < Math.min(runes.length, 12); i++) for (let j = i + 1; j < Math.min(runes.length, 12); j++) {
+      const v = itemScore(runes[i]) + itemScore(runes[j]) + (runes[i].set === runes[j].set ? 45 : 0);
+      if (v > bestVal) { bestVal = v; pair = [runes[i], runes[j]]; }
+    }
+    unequip(cid, 'rune1'); unequip(cid, 'rune2');
+    if (pair[0]) equip(cid, 'rune1', pair[0].id); if (pair[1]) equip(cid, 'rune2', pair[1].id);
+  }
+}
+function levelUp(cid, n) {
+  const c = S.chars[cid]; let done = 0;
+  while (n-- > 0 && c.lvl < lvlCap(c)) { const k = lvlCost(c.lvl); if (S.gold < k.gold || S.data < k.data) break; S.gold -= k.gold; S.data -= k.data; c.lvl++; done++; }
+  if (done) toast(`${CH[cid].name} reached level ${c.lvl}.`, 'good');
+}
+function autoTeam() { S.squad = Object.keys(S.chars).sort((a, b) => charPower(b) - charPower(a)).slice(0, 5); toast('Squad filled with your 5 strongest agents.'); }
+
+// ---------- ARMORY ----------
+function viewArmory() {
+  const all = Object.values(S.gear);
+  const list = all.filter(it => armFilter === 'all' || it.kind === armFilter).sort((a, b) => b.rar - a.rar || itemScore(b) - itemScore(a));
+  const f = ['all', 'weapon', 'jacket', 'kicks', 'mod', 'rune'];
+  const spare = all.filter(it => !it.owner && it.rar <= 1);
+  return `<section class="panel"><div class="spread"><div><p class="eyebrow">${all.length} pieces</p><h2>Armory</h2></div>
+    <button class="btn sm alt" data-act="salvagebulk" ${spare.length ? '' : 'disabled'}><span>Salvage ${spare.length} unequipped Common/Rare<span class="cost">+${fmt(spare.reduce((a, it) => a + salvageVal(it), 0))} gold</span></span></button></div>
+    <p class="small muted">Every agent has six slots: Weapon (ATK), Jacket (HP), Kicks (SPD), Mod (CRIT, CRIT DMG or ATK%), and two Rune sockets. Enhance with gold to raise the main stat 12% per level. Rarer pieces roll more sub-stats.</p>
+    <div class="filters">${f.map(k => `<button class="btn sm ${armFilter === k ? '' : 'alt'}" data-filter="${k}"><span>${k === 'all' ? 'All' : k === 'rune' ? 'Runes' : SLOTS.find(s => s.kind === k).n}</span></button>`).join('')}</div>
+    ${list.length ? `<div class="glist">${list.map(it => {
+      const max = it.enh >= MAX_ENH(it);
+      return gearCard(it, `<button class="btn sm" data-enh="${it.id}" ${max || S.gold < enhCost(it) ? 'disabled' : ''}><span>${max ? 'Maxed' : 'Enhance'}<span class="cost">${max ? '+' + it.enh : fmt(enhCost(it)) + ' gold'}</span></span></button>
+        ${it.owner ? '' : `<button class="btn sm alt" data-salv="${it.id}"><span>Salvage<span class="cost">+${fmt(salvageVal(it))}g</span></span></button>`}`);
+    }).join('')}</div>` : '<p class="muted">No gear here yet. Clear stages and collect the AFK stash.</p>'}</section>`;
+}
+
+// ---------- SUMMON ----------
+function p5Rate(pity) { if (pity >= 59) return 1; return pity >= 44 ? 0.02 + (pity - 43) * 0.06 : 0.02; }
+function pullOne(forceFour) {
+  const r = rnd(), p5 = p5Rate(S.pity);
+  S.pity++; S.pulls++;
+  let rar;
+  if (r < p5) rar = 5; else if (r < p5 + 0.18 || forceFour) rar = 4; else rar = 3;
+  let id;
+  if (rar === 5) {
+    S.pity = 0;
+    if (S.guaranteed || rnd() < 0.5) { id = S.focus; S.guaranteed = false; }
+    else { id = pick(CHARS.filter(c => c.rar === 5 && c.id !== S.focus)).id; S.guaranteed = true; }
+  } else id = pick(CHARS.filter(c => c.rar === rar)).id;
+  return id;
+}
+function grantChar(id) {
+  const c = S.chars[id];
+  if (!c) { S.chars[id] = { lvl: 1, asc: 0, gear: {} }; if (S.squad.length < 5) S.squad.push(id); return 'NEW'; }
+  if (c.asc < 5) { c.asc++; return 'ASC'; }
+  const g = 4000 * CH[id].rar; S.gold += g; return 'GOLD';
+}
+function doSummon(n) {
+  const useTickets = S.tickets >= n;
+  const cost = n === 10 ? PULL10_COST : PULL_COST;
+  if (!useTickets && S.prisms < cost) { toast(`Not enough prisms. You need ${cost} or ${n} ticket${n > 1 ? 's' : ''}.`); return; }
+  if (useTickets) S.tickets -= n; else S.prisms -= cost;
+  const ids = [];
+  for (let i = 0; i < n; i++) ids.push(pullOne(false));
+  if (n === 10 && !ids.some(id => CH[id].rar >= 4)) { S.pity--; S.pulls--; ids[9] = pullOne(true); }
+  const res = ids.map(id => ({ id, kind: grantChar(id) }));
+  res.forEach(x => S.hist.unshift({ id: x.id }));
+  S.hist = S.hist.slice(0, 40);
+  save(); softRefresh(); if (tab === 'summon') renderTab();
+  const cards = res.map((x, i) => {
+    const d = CH[x.id];
+    const badge = x.kind === 'NEW' ? '<span class="badge">NEW</span>' : x.kind === 'ASC' ? '<span class="badge asc">+1 ASC</span>' : '<span class="badge asc">+GOLD</span>';
+    return `<div class="rcard r${d.rar}" style="animation-delay:${i * 0.12}s">${badge}<div class="art">${portrait(d.art, d.el)}</div><div class="nm">${esc(d.name)}</div><div class="stars">${'★'.repeat(d.rar)}</div></div>`;
+  }).join('');
+  const best = Math.max(...res.map(x => CH[x.id].rar));
+  $('#modalRoot').innerHTML = `<div class="modal" data-backdrop="1"><div class="panel" role="dialog" aria-modal="true" aria-label="Summon results"><button class="x" data-close="1" aria-label="Close">×</button>
+    <p class="eyebrow">Signal Summon · ${n} pull${n > 1 ? 's' : ''}</p><h2>${best === 5 ? 'Legendary signal!' : best === 4 ? 'Strong signal' : 'Signal received'}</h2>
+    <div class="reveal" style="margin-top:12px">${cards}</div>
+    <div class="row" style="margin-top:16px"><button class="btn" data-act="pull1"><span>Pull ×1</span></button><button class="btn" data-act="pull10"><span>Pull ×10</span></button><button class="btn alt" data-close="1"><span>Done</span></button></div></div></div>`;
+}
+function viewSummon() {
+  const f = CH[S.focus], left = 60 - S.pity;
+  const fives = CHARS.filter(c => c.rar === 5);
+  return `<div class="stack">
+  <section class="panel banner r5">
+    <div class="btxt">
+      <p class="eyebrow">Signal Summon · Rate-up</p>
+      <h2>${esc(f.name)}</h2>
+      <div class="row"><span class="stars">★★★★★</span><span class="tag el el-${f.el}">${ELEM[f.el].n}</span><span class="tag">${ROLE[f.role].n}</span></div>
+      <p class="small muted" style="margin:0">${esc(f.title)}. ${esc(f.echo)}</p>
+      <div><p class="small" style="margin:0 0 6px">Pick your focus agent:</p><div class="focus">${fives.map(c => `<button data-focus="${c.id}" aria-pressed="${c.id === S.focus}" title="${esc(c.name)}">${portrait(c.art, c.el)}</button>`).join('')}</div></div>
+      <div class="row" style="margin-top:6px">
+        <button class="btn big" data-act="pull1"><span>Pull ×1<span class="cost">${S.tickets >= 1 ? '1 ticket' : PULL_COST + ' prisms'}</span></span></button>
+        <button class="btn big gold" data-act="pull10"><span>Pull ×10<span class="cost">${S.tickets >= 10 ? '10 tickets' : PULL10_COST + ' prisms'}</span></span></button>
+      </div>
+    </div>
+    <div class="bart">${portrait(f.art, f.el)}</div>
+  </section>
+  <div class="grid2">
+    <section class="panel"><h3>Pity tracker</h3>
+      <div class="meter"><i style="width:${S.pity / 60 * 100}%"></i></div>
+      <p class="small" style="margin:0">5★ guaranteed within <b class="num">${left}</b> pull${left === 1 ? '' : 's'}. Next 5★ is ${S.guaranteed ? `<b style="color:var(--sun)">guaranteed to be ${esc(f.name)}</b>` : 'a 50/50 for the focus agent'}.</p>
+      <h3 style="margin-top:16px">Recent pulls</h3>
+      <div class="hist">${S.hist.length ? S.hist.slice(0, 30).map(h => `<span class="r${CH[h.id].rar}">${esc(CH[h.id].name)}</span>`).join('') : '<span class="muted small" style="border:0;background:none">No pulls yet.</span>'}</div>
+    </section>
+    <section class="panel"><h3>Rates</h3>
+      <table class="rates"><tbody>
+        <tr><td>5★ base rate</td><td>2%</td></tr>
+        <tr><td>Soft pity (pull 45+)</td><td>+6% per pull</td></tr>
+        <tr><td>Hard pity</td><td>Pull 60</td></tr>
+        <tr><td>Focus agent share of 5★</td><td>50% (100% after a loss)</td></tr>
+        <tr><td>4★</td><td>18%</td></tr>
+        <tr><td>3★</td><td>80%</td></tr>
+        <tr><td>×10 pull</td><td>At least one 4★</td></tr>
+      </tbody></table>
+      <p class="small muted">Duplicates add an ascension star (max 5). Past that, a duplicate converts to gold. Total pulls: <span class="num">${S.pulls}</span>.</p>
+    </section>
+  </div></div>`;
+}
+
+// ---------- LUCKY DIAL ----------
+let dialRot = 0, spinning = false;
+function wheelSVG() {
+  const N = DIAL.length, R = 96, cx = 100, cy = 100;
+  let s = '';
+  DIAL.forEach((w, i) => {
+    const a0 = (i * 360 / N - 90) * Math.PI / 180, a1 = ((i + 1) * 360 / N - 90) * Math.PI / 180;
+    const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    const mid = (i + 0.5) * 360 / N;
+    s += `<path d="M${cx} ${cy} L${x0.toFixed(2)} ${y0.toFixed(2)} A${R} ${R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${w.c}" stroke="#0f0b1f" stroke-width="2"/>`;
+    s += `<g transform="rotate(${mid} ${cx} ${cy})"><text x="${cx}" y="${cy - 58}" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="9" fill="#0f0b1f">${w.l}</text></g>`;
+  });
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Lucky Dial wheel"><circle cx="100" cy="100" r="99" fill="#0f0b1f"/><g id="wheel" style="transform:rotate(${dialRot}deg)">${s}</g><circle cx="100" cy="100" r="16" fill="#0f0b1f" stroke="#ff2e88" stroke-width="3"/><text x="100" y="104" text-anchor="middle" font-family="Bungee, Impact, sans-serif" font-size="9" fill="#fff">SPIN</text></svg>`;
+}
+function viewDial() {
+  const free = S.dialDay !== today();
+  const label = free ? 'Free daily spin' : S.spins > 0 ? `Use 1 spin (${S.spins} left)` : `${DIAL_COST} prisms`;
+  const tot = DIAL.reduce((a, w) => a + w.w, 0);
+  return `<div class="grid2">
+    <section class="panel"><p class="eyebrow">Roulette</p><h2>Lucky Dial</h2>
+      <div class="dialwrap"><div class="pointer"></div>${wheelSVG()}</div>
+      <div class="row" style="justify-content:center;margin-top:16px"><button class="btn big" data-act="spin" ${spinning ? 'disabled' : ''}><span>Spin<span class="cost">${label}</span></span></button></div></section>
+    <section class="panel"><h3>Odds</h3>
+      <table class="rates"><tbody>${DIAL.map(w => `<tr><td><span style="display:inline-block;width:10px;height:10px;background:${w.c};margin-right:8px"></span>${w.l}${w.l === 'JACKPOT' ? ' (1000 prisms + Legendary rune)' : w.l === 'Gear Crate' ? ' (Rare or better)' : ''}</td><td>${(w.w / tot * 100).toFixed(0)}%</td></tr>`).join('')}</tbody></table>
+      <p class="small muted">One free spin every day. Extra spins come from Signal Grid nodes, or cost ${DIAL_COST} prisms each.</p></section></div>`;
+}
+function spin() {
+  if (spinning) return;
+  const free = S.dialDay !== today();
+  if (free) S.dialDay = today();
+  else if (S.spins > 0) S.spins--;
+  else if (S.prisms >= DIAL_COST) S.prisms -= DIAL_COST;
+  else { toast(`Not enough prisms. A spin costs ${DIAL_COST}.`); return; }
+  const w = weighted(DIAL), i = DIAL.indexOf(w), N = DIAL.length;
+  const center = (i + 0.5) * 360 / N, jitter = (rnd() - 0.5) * (360 / N) * 0.7;
+  const cur = ((dialRot % 360) + 360) % 360;
+  dialRot += 360 * 5 + ((360 - center - jitter - cur) % 360 + 360) % 360;
+  spinning = true; softRefresh();
+  const btn = $('[data-act="spin"]'); if (btn) btn.disabled = true;
+  const wh = $('#wheel'); if (wh) wh.style.transform = `rotate(${dialRot}deg)`;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(() => {
+    spinning = false;
+    const got = grant(w.r);
+    toast(`Lucky Dial: ${got}`, w.l === 'JACKPOT' ? 'gold' : 'good');
+    rerender();
+  }, reduced ? 700 : 4300);
+}
+
+// ---------- SIGNAL GRID (nodes) ----------
+const readyPlay = () => PLAY_NODES.map((n, i) => i).filter(i => S.playSec >= PLAY_NODES[i].m * 60 && !S.playClaimed.includes(i));
+const readyLogin = () => LOGIN_NODES.map((n, i) => i).filter(i => i < S.login.cycleDay && !S.login.claimed.includes(i));
+function nodeSVG(nodes, stateOf, kind, labelOf) {
+  const N = nodes.length, W = 1000, H = 150, pad = 50;
+  const pts = nodes.map((_, i) => [pad + i * (W - 2 * pad) / (N - 1), i % 2 ? 98 : 52]);
+  let path = '', done = '';
+  pts.forEach((p, i) => { path += (i ? 'L' : 'M') + p[0] + ' ' + p[1]; });
+  const lastDone = nodes.reduce((a, _, i) => stateOf(i) !== 'locked' ? i : a, -1);
+  pts.slice(0, lastDone + 1).forEach((p, i) => { done += (i ? 'L' : 'M') + p[0] + ' ' + p[1]; });
+  const col = { locked: '#3b2f6e', ready: '#ffcc33', claimed: '#7cf05a' };
+  const g = pts.map((p, i) => {
+    const st = stateOf(i), [x, y] = p, r = 18;
+    const hex = Array.from({ length: 6 }, (_, k) => { const a = Math.PI / 3 * k + Math.PI / 6; return (x + r * Math.cos(a)).toFixed(1) + ',' + (y + r * Math.sin(a)).toFixed(1); }).join(' ');
+    return `<g class="n ${st}" ${st === 'ready' ? `data-claim="${kind}:${i}" role="button" tabindex="0" aria-label="Claim ${labelOf(i)}"` : ''}>
+      <polygon points="${hex}" fill="${st === 'locked' ? '#1b1534' : col[st]}" stroke="${col[st]}" stroke-width="3"/>
+      <text x="${x}" y="${y + 4}" text-anchor="middle" font-family="Chakra Petch, monospace" font-weight="700" font-size="12" fill="${st === 'locked' ? '#a99fd0' : '#0f0b1f'}">${st === 'claimed' ? '✓' : labelOf(i)}</text></g>`;
+  }).join('');
+  return `<div style="overflow-x:auto"><svg class="nodes" viewBox="0 0 ${W} ${H}" style="min-width:560px" aria-label="Reward nodes">
+    <path d="${path}" fill="none" stroke="#3b2f6e" stroke-width="5"/>${done ? `<path d="${done}" fill="none" stroke="#19e3ff" stroke-width="5"/>` : ''}${g}</svg></div>`;
+}
+function viewGrid() {
+  const ps = i => S.playClaimed.includes(i) ? 'claimed' : S.playSec >= PLAY_NODES[i].m * 60 ? 'ready' : 'locked';
+  const ls = i => S.login.claimed.includes(i) ? 'claimed' : i < S.login.cycleDay ? 'ready' : 'locked';
+  const next = PLAY_NODES.find(n => S.playSec < n.m * 60);
+  const anyReady = readyPlay().length + readyLogin().length;
+  return `<div class="stack">
+    <section class="panel"><div class="spread"><div><p class="eyebrow">Resets at local midnight</p><h2>Playtime Circuit</h2></div>
+      <button class="btn gold" data-act="claimall" ${anyReady ? '' : 'disabled'}><span>Claim all ready</span></button></div>
+      <p class="small" style="margin:0 0 8px">Active play today: <b class="num" id="playTime">${dur(S.playSec)}</b> <span class="muted" id="playNext">${next ? `· next node in ${dur(next.m * 60 - S.playSec)}` : '· circuit complete'}</span></p>
+      <p class="small muted" style="margin:0 0 8px">Time counts while this tab is open and you've clicked, tapped or typed in the last 3 minutes. Each node unlocks at a playtime milestone.</p>
+      ${nodeSVG(PLAY_NODES, ps, 'p', i => PLAY_NODES[i].m + 'm')}
+      <div class="nodelist">${PLAY_NODES.map((n, i) => `<div class="nodeitem ${ps(i)}"><span class="t">${n.m} min</span><span>${describe(n.r)}</span>${ps(i) === 'ready' ? `<button class="btn sm" data-claim="p:${i}"><span>Claim</span></button>` : ''}</div>`).join('')}</div></section>
+    <section class="panel"><p class="eyebrow">Day ${S.login.cycleDay} of 7</p><h2>Login Streak</h2>
+      <p class="small muted" style="margin:0 0 8px">Log in on consecutive days to light up the track. Missing a day restarts it at day 1. Day 7 pays out a Legendary weapon.</p>
+      ${nodeSVG(LOGIN_NODES, ls, 'l', i => 'D' + (i + 1))}
+      <div class="nodelist">${LOGIN_NODES.map((n, i) => `<div class="nodeitem ${ls(i)}"><span class="t">Day ${i + 1}</span><span>${describe(n.r)}</span>${ls(i) === 'ready' ? `<button class="btn sm" data-claim="l:${i}"><span>Claim</span></button>` : ''}</div>`).join('')}</div></section>
+    <section class="panel"><h3>Save data</h3><p class="small muted">Progress is saved in this browser only. Clearing site data or switching devices starts over.</p>
+      <div id="resetBox"><button class="btn sm alt" data-act="reset1"><span>Reset progress</span></button></div></section></div>`;
+}
+function claim(key) {
+  const [k, s] = key.split(':'), i = +s;
+  if (k === 'p') { if (!readyPlay().includes(i)) return; S.playClaimed.push(i); toast(`Node ${PLAY_NODES[i].m}m: ${grant(PLAY_NODES[i].r)}`, 'good'); }
+  else { if (!readyLogin().includes(i)) return; S.login.claimed.push(i); toast(`Day ${i + 1}: ${grant(LOGIN_NODES[i].r)}`, 'good'); }
+}
+
+// ---------- events ----------
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-tab],[data-act],[data-open],[data-close],[data-backdrop],[data-slot],[data-equip],[data-filter],[data-enh],[data-salv],[data-focus],[data-claim]');
+  if (!el) return;
+  const ds = el.dataset;
+  if (ds.backdrop && e.target !== el) return; // click inside panel
+  if (ds.close || ds.backdrop) { closeModal(); if (!ds.tab) { rerender(); return; } }
+  if (ds.tab) { tab = ds.tab; rerender(); scrollTo({ top: 0 }); return; }
+  if (ds.open) { openDetail(ds.open); return; }
+  if (ds.slot) { pickerSlot = pickerSlot === ds.slot ? null : ds.slot; renderDetail(); return; }
+  if (ds.equip) { equip(detailId, pickerSlot, ds.equip); pickerSlot = null; rerender(); return; }
+  if (ds.filter) { armFilter = ds.filter; renderTab(); return; }
+  if (ds.enh) { const it = S.gear[ds.enh], c = enhCost(it); if (S.gold >= c && it.enh < MAX_ENH(it)) { S.gold -= c; it.enh++; } rerender(); return; }
+  if (ds.salv) { const it = S.gear[ds.salv]; if (it && !it.owner) { S.gold += salvageVal(it); delete S.gear[it.id]; toast(`Salvaged ${it.name} for ${fmt(salvageVal(it))} gold.`); } rerender(); return; }
+  if (ds.focus) { S.focus = ds.focus; rerender(); return; }
+  if (ds.claim) { claim(ds.claim); rerender(); return; }
+  switch (ds.act) {
+    case 'battle': if (B && !B.running) B = null; startBattle(); break;
+    case 'next': B = null; renderTab(); break;
+    case 'autopush': S.autoPush = !S.autoPush; if (S.autoPush && !(B && B.running)) { B = null; renderTab(); startBattle(); } else rerender(); break;
+    case 'speed': S.speed = S.speed >= 3 ? 1 : S.speed + 1; el.querySelector('span').textContent = `Speed ${S.speed}×`; save(); break;
+    case 'collect': { const p = afkPending(); collectAFK(p.sec, 'AFK stash'); if (p.gold >= 1) S.afkSince = Date.now(); rerender(); break; }
+    case 'quick': {
+      if (S.quickDay !== today()) { S.quickDay = today(); collectAFK(7200, 'Quick Loot'); }
+      else if (S.prisms >= QUICK_COST) { S.prisms -= QUICK_COST; collectAFK(7200, 'Quick Loot'); }
+      else toast(`Quick Loot costs ${QUICK_COST} prisms after the free daily use.`);
+      rerender(); break;
+    }
+    case 'autoteam': autoTeam(); B = (B && B.running) ? B : null; rerender(); break;
+    case 'autoequipall': S.squad.forEach(autoEquip); toast('Squad geared up with the best spare pieces.', 'good'); rerender(); break;
+    case 'togglesquad': {
+      const i = S.squad.indexOf(detailId);
+      if (i >= 0) S.squad.splice(i, 1); else if (S.squad.length >= 5) { toast('Squad is full (5). Remove someone first.'); return; } else S.squad.push(detailId);
+      if (B && !B.running) B = null; rerender(); break;
+    }
+    case 'lvl1': levelUp(detailId, 1); rerender(); break;
+    case 'lvlmax': levelUp(detailId, 200); rerender(); break;
+    case 'autoequip': autoEquip(detailId); pickerSlot = null; rerender(); break;
+    case 'unequipall': SLOTS.forEach(s => unequip(detailId, s.k)); rerender(); break;
+    case 'unequip': unequip(detailId, pickerSlot); pickerSlot = null; rerender(); break;
+    case 'closepicker': pickerSlot = null; renderDetail(); break;
+    case 'pull1': doSummon(1); break;
+    case 'pull10': doSummon(10); break;
+    case 'spin': spin(); break;
+    case 'claimall': { const a = readyPlay().length + readyLogin().length; readyPlay().forEach(i => claim('p:' + i)); readyLogin().forEach(i => claim('l:' + i)); if (a) rerender(); break; }
+    case 'salvagebulk': {
+      const spare = Object.values(S.gear).filter(it => !it.owner && it.rar <= 1); let g = 0;
+      spare.forEach(it => { g += salvageVal(it); delete S.gear[it.id]; }); S.gold += g;
+      toast(`Salvaged ${spare.length} pieces for ${fmt(g)} gold.`); rerender(); break;
+    }
+    case 'reset1': $('#resetBox').innerHTML = `<p class="small" style="margin:0 0 8px">This wipes every agent, item and currency. It can't be undone.</p><div class="row"><button class="btn sm" data-act="reset2"><span>Yes, wipe my save</span></button><button class="btn sm alt" data-act="resetno"><span>Keep my save</span></button></div>`; break;
+    case 'resetno': renderTab(); break;
+    case 'reset2': if (B) clearTimeout(B.timer); B = null; S = freshState(); dailyCheck(); save(); tab = 'campaign'; rerender(); toast('Progress reset.'); break;
+  }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && $('#modalRoot').innerHTML) { closeModal(); rerender(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-claim][role="button"]')) { e.preventDefault(); claim(e.target.dataset.claim); rerender(); }
+});
+
+// ---------- main loop ----------
+let lastReady = -1;
+function tick() {
+  dailyCheck();
+  if (isActive()) { S.playSec++; heatSec++; } else heatSec = 0;
+  renderHUD();
+  updateAFK();
+  if (tab === 'grid') {
+    const r = readyPlay().length + readyLogin().length;
+    if (r !== lastReady && lastReady !== -1 && !$('#resetBox p')) renderTab();
+    lastReady = r;
+    const pt = $('#playTime'); if (pt) pt.textContent = dur(S.playSec);
+    const next = PLAY_NODES.find(n => S.playSec < n.m * 60), pn = $('#playNext');
+    if (pn) pn.textContent = next ? `· next node in ${dur(next.m * 60 - S.playSec)}` : '· circuit complete';
+  } else lastReady = -1;
+  if (S.playSec % 5 === 0) { renderNav(); save(); }
+}
+
+// ---------- boot ----------
+S = load() || freshState();
+dailyCheck();
+const offline = (Date.now() - S.afkSince) / 1000;
+rerender();
+if (!S.seenIntro) {
+  S.seenIntro = true; save();
+  toast('Welcome to Neonfall. Press Battle to clear your first stage, then try a ×10 Summon. You start with 1600 prisms and 5 tickets.', 'gold');
+} else if (offline > 300) toast(`Welcome back. Your squad patrolled for ${dur(Math.min(offline, AFK_CAP))}. Collect the AFK Stash on the Campaign tab.`, 'gold');
+setInterval(tick, 1000);
+addEventListener('beforeunload', save);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') save(); });
+</script>
+<!-- ARTIFACT-END -->
+</body>
+</html>

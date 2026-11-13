@@ -51,3 +51,23 @@ silhouette (wave, forest, canyon) so the chaos reads as "nature breaking
 through" rather than pure noise. Keep this pairing formula for future drops —
 it's a strong, repeatable hook for SEO ("ukiyo-e x vaporwave", "art nouveau x
 psychedelic", "memphis x desert").
+
+---
+
+# Neonfall Idle (game prototype) — `neonfall/`
+
+A single-file browser idle gacha RPG: urban-myth street-pop visuals and an
+element/role character system, paired with AFK-style idle progression.
+Open `neonfall/index.html` in any browser — no build step, no dependencies
+(Google Fonts only). Progress saves to the browser's localStorage.
+
+| System | What's in it |
+|---|---|
+| Characters | 16 original agents (5×5★, 6×4★, 5×3★), 4 elements (Volt → Tide → Ember → Bloom → Volt, +30% advantage), 4 roles (Striker, Bulwark, Mender, Hexer), procedurally drawn portraits |
+| Upgrade slots | 6 per agent: Weapon, Jacket, Kicks, Mod + 2 Rune sockets with 2-piece set bonuses (Fury, Aegis, Rush, Edge, Mercy); gear rarity, sub-stats, enhance +15, salvage, auto-equip |
+| Gacha | Signal Summon ×1/×10, 2% 5★ base, soft pity from pull 45, hard pity 60, 50/50 focus rate-up with guarantee, ×10 4★ floor, duplicates → ascension stars (+10% stats, +10 level cap) |
+| Roulette | Lucky Dial: daily free spin, 8 weighted wedges with published odds |
+| Idle | Auto-battling campaign with auto-push, 1–3× speed, 12h AFK stash (gold/data/prisms/gear), daily free Quick Loot |
+| Play-time nodes | Signal Grid: 12 nodes unlocked by active minutes per day (1m → 120m), 7-day login streak track, and Session Heat (+10/20/30% rewards at 10/20/30 min of continuous play) |
+
+All balance numbers live as constants at the top of the script (`ROLE`, `stageFoes`, `afkRates`, `PLAY_NODES`, `DIAL`, pity in `p5Rate`).
